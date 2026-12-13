@@ -19,7 +19,8 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.slider.Slider;
 
 /**
- * Live customization screen updating Dynamic Island geometry, expanded panel width,
+ * Live customization screen updating Dynamic Island geometry, expanded panel
+ * width,
  * animation speed, themes, privacy, and module toggles.
  */
 public class SettingsActivity extends AppCompatActivity {
@@ -125,7 +126,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void loadValues() {
-        switchEnabled.setChecked(prefs.isIslandEnabled() && PermissionManager.canDrawOverlays(this));
+        switchEnabled.setChecked(prefs.isIslandEnabled() && PermissionManager.hasEssentialOverlayPermission(this));
 
         String align = prefs.getCutoutAlignMode();
         toggleAlignMode.check(DynaPrefs.ALIGN_BELOW_CUTOUT.equals(align)
@@ -139,12 +140,12 @@ public class SettingsActivity extends AppCompatActivity {
         int x = prefs.getOffsetXDp();
         int y = prefs.getOffsetYDp();
 
-        sliderWidth.setValue(w);
-        sliderExpandedWidth.setValue(ew);
-        sliderHeight.setValue(h);
-        sliderRadius.setValue(r);
-        sliderOffsetX.setValue(x);
-        sliderOffsetY.setValue(y);
+        ThemeHelper.setSliderValueSafe(sliderWidth, w);
+        ThemeHelper.setSliderValueSafe(sliderExpandedWidth, ew);
+        ThemeHelper.setSliderValueSafe(sliderHeight, h);
+        ThemeHelper.setSliderValueSafe(sliderRadius, r);
+        ThemeHelper.setSliderValueSafe(sliderOffsetX, x);
+        ThemeHelper.setSliderValueSafe(sliderOffsetY, y);
         updateSliderLabels(w, ew, h, r, x, y);
 
         float speed = prefs.getAnimSpeedMultiplier();
@@ -168,7 +169,7 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         int ts = prefs.getTextSizePct();
-        sliderTextSize.setValue(ts);
+        ThemeHelper.setSliderValueSafe(sliderTextSize, ts);
         lblTextSize.setText("Typography Size: " + ts + "%");
 
         toggleSecondarySide.check("left".equals(prefs.getSecondarySide())
@@ -204,9 +205,10 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void wireListeners() {
         switchEnabled.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (initializing) return;
+            if (initializing)
+                return;
             if (isChecked) {
-                if (!PermissionManager.canDrawOverlays(this)) {
+                if (!PermissionManager.hasEssentialOverlayPermission(this)) {
                     initializing = true;
                     switchEnabled.setChecked(false);
                     initializing = false;
@@ -223,7 +225,8 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         toggleAlignMode.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (initializing || !isChecked) return;
+            if (initializing || !isChecked)
+                return;
             prefs.setCutoutAlignMode(checkedId == R.id.btnAlignBelow
                     ? DynaPrefs.ALIGN_BELOW_CUTOUT
                     : DynaPrefs.ALIGN_CUTOUT_WRAP);
@@ -232,32 +235,38 @@ public class SettingsActivity extends AppCompatActivity {
         sliderWidth.addOnChangeListener((slider, value, fromUser) -> {
             int val = Math.round(value);
             lblWidth.setText("Collapsed Pill Width: " + val + " dp");
-            if (fromUser) prefs.setPillWidthDp(val);
+            if (fromUser)
+                prefs.setPillWidthDp(val);
         });
         sliderExpandedWidth.addOnChangeListener((slider, value, fromUser) -> {
             int val = Math.round(value);
             lblExpandedWidth.setText("Expanded Panel Width: " + val + " dp");
-            if (fromUser) prefs.setExpandedWidthDp(val);
+            if (fromUser)
+                prefs.setExpandedWidthDp(val);
         });
         sliderHeight.addOnChangeListener((slider, value, fromUser) -> {
             int val = Math.round(value);
             lblHeight.setText("Pill Height: " + val + " dp");
-            if (fromUser) prefs.setPillHeightDp(val);
+            if (fromUser)
+                prefs.setPillHeightDp(val);
         });
         sliderRadius.addOnChangeListener((slider, value, fromUser) -> {
             int val = Math.round(value);
             lblRadius.setText("Corner Radius: " + val + " dp");
-            if (fromUser) prefs.setCornerRadiusDp(val);
+            if (fromUser)
+                prefs.setCornerRadiusDp(val);
         });
         sliderOffsetX.addOnChangeListener((slider, value, fromUser) -> {
             int val = Math.round(value);
             lblOffsetX.setText("Horizontal Offset: " + val + " dp");
-            if (fromUser) prefs.setOffsetXDp(val);
+            if (fromUser)
+                prefs.setOffsetXDp(val);
         });
         sliderOffsetY.addOnChangeListener((slider, value, fromUser) -> {
             int val = Math.round(value);
             lblOffsetY.setText("Vertical Offset: " + val + " dp");
-            if (fromUser) prefs.setOffsetYDp(val);
+            if (fromUser)
+                prefs.setOffsetYDp(val);
         });
 
         findViewById(R.id.btnResetPosition).setOnClickListener(v -> {
@@ -271,7 +280,8 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         toggleSpeed.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (initializing || !isChecked) return;
+            if (initializing || !isChecked)
+                return;
             if (checkedId == R.id.btnSpeedSlow) {
                 prefs.setAnimSpeedMultiplier(1.4f);
             } else if (checkedId == R.id.btnSpeedFast) {
@@ -284,7 +294,8 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         toggleMotionStyle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (initializing || !isChecked) return;
+            if (initializing || !isChecked)
+                return;
             if (checkedId == R.id.btnMotionEmphasized) {
                 prefs.setMotionStyle(DynaPrefs.MOTION_EMPHASIZED);
             } else if (checkedId == R.id.btnMotionFluid) {
@@ -297,16 +308,19 @@ public class SettingsActivity extends AppCompatActivity {
         sliderTextSize.addOnChangeListener((slider, value, fromUser) -> {
             int val = Math.round(value);
             lblTextSize.setText("Typography Size: " + val + "%");
-            if (fromUser) prefs.setTextSizePct(val);
+            if (fromUser)
+                prefs.setTextSizePct(val);
         });
 
         toggleSecondarySide.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (initializing || !isChecked) return;
+            if (initializing || !isChecked)
+                return;
             prefs.setSecondarySide(checkedId == R.id.btnSideLeft ? "left" : "right");
         });
 
         toggleTheme.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (initializing || !isChecked) return;
+            if (initializing || !isChecked)
+                return;
             String chosen = DynaPrefs.THEME_DARK;
             if (checkedId == R.id.btnThemeLight) {
                 chosen = DynaPrefs.THEME_LIGHT;
@@ -321,56 +335,72 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         switchFeatureNotif.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setNotificationsFeatureEnabled(c);
+            if (!initializing)
+                prefs.setNotificationsFeatureEnabled(c);
         });
         switchNotifPreview.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setNotifPreviewEnabled(c);
+            if (!initializing)
+                prefs.setNotifPreviewEnabled(c);
         });
         switchHideSensitiveLock.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setHideSensitiveOnLockEnabled(c);
+            if (!initializing)
+                prefs.setHideSensitiveOnLockEnabled(c);
         });
         switchFeatureMusic.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setMusicEnabled(c);
+            if (!initializing)
+                prefs.setMusicEnabled(c);
         });
         switchMusicWaveform.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setMusicWaveformEnabled(c);
+            if (!initializing)
+                prefs.setMusicWaveformEnabled(c);
         });
         switchFeatureCalls.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setCallsEnabled(c);
+            if (!initializing)
+                prefs.setCallsEnabled(c);
         });
         switchFeatureNavigation.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setNavigationEnabled(c);
+            if (!initializing)
+                prefs.setNavigationEnabled(c);
         });
         switchFeatureLiveActivities.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setLiveActivitiesEnabled(c);
+            if (!initializing)
+                prefs.setLiveActivitiesEnabled(c);
         });
         switchFeatureConnectivity.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setConnectivityEnabled(c);
+            if (!initializing)
+                prefs.setConnectivityEnabled(c);
         });
         switchFeatureCharging.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setChargingEnabled(c);
+            if (!initializing)
+                prefs.setChargingEnabled(c);
         });
         switchLowBatteryAlert.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setLowBatteryAlertEnabled(c);
+            if (!initializing)
+                prefs.setLowBatteryAlertEnabled(c);
         });
         switchFeatureVolume.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setVolumeEnabled(c);
+            if (!initializing)
+                prefs.setVolumeEnabled(c);
         });
         switchFeatureShortcuts.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setShortcutsEnabled(c);
+            if (!initializing)
+                prefs.setShortcutsEnabled(c);
         });
         switchAutoExpand.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setAutoExpandEvents(c);
+            if (!initializing)
+                prefs.setAutoExpandEvents(c);
         });
         switchHaptic.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setHapticEnabled(c);
+            if (!initializing)
+                prefs.setHapticEnabled(c);
         });
         switchAutoBoot.setOnCheckedChangeListener((b, c) -> {
-            if (!initializing) prefs.setAutoStartOnBoot(c);
+            if (!initializing)
+                prefs.setAutoStartOnBoot(c);
         });
 
-        findViewById(R.id.btnSettingsManageApps).setOnClickListener(v ->
-                startActivity(new Intent(this, AppShortcutsActivity.class)));
+        findViewById(R.id.btnSettingsManageApps)
+                .setOnClickListener(v -> startActivity(new Intent(this, AppShortcutsActivity.class)));
     }
 
     private void updateSliderLabels(int w, int ew, int h, int r, int x, int y) {

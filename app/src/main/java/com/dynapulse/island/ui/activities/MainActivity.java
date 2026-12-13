@@ -37,7 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 4-tab companion dashboard (Home, Island, Behavior, Settings) matching the reference UI
+ * 4-tab companion dashboard (Home, Island, Behavior, Settings) matching the
+ * reference UI
  * with all features unlocked and live WindowManager synchronization.
  */
 public class MainActivity extends AppCompatActivity implements TimerStopwatchManager.Listener {
@@ -91,14 +92,16 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     private TextView txtReliabilityDetail;
     private MaterialButtonToggleGroup toggleSettingsThemeMode;
 
-    private final ActivityResultLauncher<String> exportBackupLauncher =
-            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
-                if (uri != null) writeBackupToUri(uri);
+    private final ActivityResultLauncher<String> exportBackupLauncher = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/json"), uri -> {
+                if (uri != null)
+                    writeBackupToUri(uri);
             });
 
-    private final ActivityResultLauncher<String[]> importBackupLauncher =
-            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) readBackupFromUri(uri);
+    private final ActivityResultLauncher<String[]> importBackupLauncher = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null)
+                    readBackupFromUri(uri);
             });
 
     @Override
@@ -120,19 +123,19 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
     private void bindNavigation() {
         tabFlipper = findViewById(R.id.mainTabFlipper);
-        navTabContainers = new View[]{
+        navTabContainers = new View[] {
                 findViewById(R.id.navTabHome),
                 findViewById(R.id.navTabIsland),
                 findViewById(R.id.navTabBehavior),
                 findViewById(R.id.navTabSettings)
         };
-        navTabIcons = new ImageView[]{
+        navTabIcons = new ImageView[] {
                 findViewById(R.id.navIconHome),
                 findViewById(R.id.navIconIsland),
                 findViewById(R.id.navIconBehavior),
                 findViewById(R.id.navIconSettings)
         };
-        navTabLabels = new TextView[]{
+        navTabLabels = new TextView[] {
                 findViewById(R.id.navLabelHome),
                 findViewById(R.id.navLabelIsland),
                 findViewById(R.id.navLabelBehavior),
@@ -144,8 +147,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             navTabContainers[i].setOnClickListener(v -> selectTab(index));
         }
 
-        findViewById(R.id.fabPreviewIsland).setOnClickListener(v ->
-                sendDemoAction(DynamicIslandService.ACTION_DEMO_EXPAND));
+        findViewById(R.id.fabPreviewIsland)
+                .setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_EXPAND));
     }
 
     private void selectTab(int index) {
@@ -173,13 +176,14 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         timerActiveControlsRow = findViewById(R.id.timerActiveControlsRow);
         btnTimerPauseResume = findViewById(R.id.btnMainTimerPauseResume);
 
-        findViewById(R.id.btnHomePermissions).setOnClickListener(v ->
-                startActivity(new Intent(this, PermissionsActivity.class)));
-        findViewById(R.id.btnBannerSetup).setOnClickListener(v ->
-                startActivity(new Intent(this, PermissionsActivity.class)));
+        findViewById(R.id.btnHomePermissions)
+                .setOnClickListener(v -> startActivity(new Intent(this, PermissionsActivity.class)));
+        findViewById(R.id.btnBannerSetup)
+                .setOnClickListener(v -> startActivity(new Intent(this, PermissionsActivity.class)));
 
         switchMaster.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (updatingUiProgrammatically) return;
+            if (updatingUiProgrammatically)
+                return;
             if (isChecked) {
                 if (!PermissionManager.hasEssentialOverlayPermission(this)) {
                     revertSwitch(false);
@@ -206,7 +210,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
         // Alert toggles
         wireSwitch(R.id.swHomeCharging, prefs.isChargingEnabled(), prefs::setChargingEnabled);
-        wireSwitch(R.id.swHomeChargingStopped, prefs.isChargingStoppedAlertEnabled(), prefs::setChargingStoppedAlertEnabled);
+        wireSwitch(R.id.swHomeChargingStopped, prefs.isChargingStoppedAlertEnabled(),
+                prefs::setChargingStoppedAlertEnabled);
         wireSwitch(R.id.swHomeBatteryFull, prefs.isBatteryFullAlertEnabled(), prefs::setBatteryFullAlertEnabled);
         wireSwitch(R.id.swHomeLowBattery, prefs.isLowBatteryAlertEnabled(), prefs::setLowBatteryAlertEnabled);
         wireSwitch(R.id.swHomeBatterySaver, prefs.isBatterySaverAlertEnabled(), prefs::setBatterySaverAlertEnabled);
@@ -229,17 +234,22 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         wireSwitch(R.id.swHomeCalls, prefs.isCallsEnabled(), prefs::setCallsEnabled);
         wireSwitch(R.id.swHomeNavigation, prefs.isNavigationEnabled(), prefs::setNavigationEnabled);
         wireSwitch(R.id.swHomeLiveUpdates, prefs.isLiveActivitiesEnabled(), prefs::setLiveActivitiesEnabled);
-        wireSwitch(R.id.swHomeNotifications, prefs.isNotificationsFeatureEnabled(), prefs::setNotificationsFeatureEnabled);
+        wireSwitch(R.id.swHomeNotifications, prefs.isNotificationsFeatureEnabled(),
+                prefs::setNotificationsFeatureEnabled);
         wireSwitch(R.id.swHomeShortcuts, prefs.isShortcutsEnabled(), prefs::setShortcutsEnabled);
 
         // Demos
-        findViewById(R.id.btnDemoExpand).setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_EXPAND));
-        findViewById(R.id.btnDemoCharging).setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_CHARGING));
-        findViewById(R.id.btnDemoVolume).setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_VOLUME));
+        findViewById(R.id.btnDemoExpand)
+                .setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_EXPAND));
+        findViewById(R.id.btnDemoCharging)
+                .setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_CHARGING));
+        findViewById(R.id.btnDemoVolume)
+                .setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_VOLUME));
         findViewById(R.id.btnDemoNotif).setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_NOTIF));
         findViewById(R.id.btnDemoCall).setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_CALL));
         findViewById(R.id.btnDemoNav).setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_NAV));
-        findViewById(R.id.btnDemoConnectivity).setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_CONNECTIVITY));
+        findViewById(R.id.btnDemoConnectivity)
+                .setOnClickListener(v -> sendDemoAction(DynamicIslandService.ACTION_DEMO_CONNECTIVITY));
 
         // Timer & Stopwatch
         findViewById(R.id.btnTimer1m).setOnClickListener(v -> startTimerAndEnsureIsland(60_000L, "1m Timer"));
@@ -252,8 +262,10 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         });
         btnTimerPauseResume.setOnClickListener(v -> {
             TimerStopwatchManager tm = TimerStopwatchManager.getInstance();
-            if (showingStopwatch) tm.toggleStopwatchPause();
-            else tm.toggleTimerPause();
+            if (showingStopwatch)
+                tm.toggleStopwatchPause();
+            else
+                tm.toggleTimerPause();
         });
         findViewById(R.id.btnMainTimerReset).setOnClickListener(v -> {
             TimerStopwatchManager tm = TimerStopwatchManager.getInstance();
@@ -286,7 +298,7 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         txtShapeRadiusVal = findViewById(R.id.txtShapeRadiusVal);
         slShapeRadius = findViewById(R.id.slShapeRadius);
 
-        findViewById(R.id.btnNudgeLeft).setOnClickListener(v -> nudge( -1, 0));
+        findViewById(R.id.btnNudgeLeft).setOnClickListener(v -> nudge(-1, 0));
         findViewById(R.id.btnNudgeRight).setOnClickListener(v -> nudge(1, 0));
         findViewById(R.id.btnNudgeUp).setOnClickListener(v -> nudge(0, -1));
         findViewById(R.id.btnNudgeDown).setOnClickListener(v -> nudge(0, 1));
@@ -300,20 +312,24 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         slIslandWidth.addOnChangeListener((s, value, fromUser) -> {
             int val = Math.round(value);
             txtIslandWidthVal.setText("Collapsed Width: " + val + " dp");
-            if (fromUser) prefs.setPillWidthDp(val);
+            if (fromUser)
+                prefs.setPillWidthDp(val);
         });
         slIslandHeight.addOnChangeListener((s, value, fromUser) -> {
             int val = Math.round(value);
             txtIslandHeightVal.setText("Collapsed Height: " + val + " dp");
-            if (fromUser) prefs.setPillHeightDp(val);
+            if (fromUser)
+                prefs.setPillHeightDp(val);
         });
         slIslandMaxWidth.addOnChangeListener((s, value, fromUser) -> {
             int val = Math.round(value);
             txtIslandMaxWidthVal.setText("Expanded Width: " + val + " dp");
-            if (fromUser) prefs.setExpandedWidthDp(val);
+            if (fromUser)
+                prefs.setExpandedWidthDp(val);
         });
         toggleIslandAlign.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
-            if (updatingUiProgrammatically || !isChecked) return;
+            if (updatingUiProgrammatically || !isChecked)
+                return;
             prefs.setCutoutAlignMode(checkedId == R.id.btnTabAlignBelow
                     ? DynaPrefs.ALIGN_BELOW_CUTOUT
                     : DynaPrefs.ALIGN_CUTOUT_WRAP);
@@ -322,12 +338,14 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         slShapeAlpha.addOnChangeListener((s, value, fromUser) -> {
             int val = Math.round(value);
             txtShapeAlphaVal.setText("Background Alpha: " + val + "%");
-            if (fromUser) prefs.setBgAlphaPct(val);
+            if (fromUser)
+                prefs.setBgAlphaPct(val);
         });
         slShapeRadius.addOnChangeListener((s, value, fromUser) -> {
             int val = Math.round(value);
             txtShapeRadiusVal.setText("Corner Radius: " + val + " dp");
-            if (fromUser) prefs.setCornerRadiusDp(val);
+            if (fromUser)
+                prefs.setCornerRadiusDp(val);
         });
 
         wireSwitch(R.id.swShapeBevel, prefs.isBevelEnabled(), prefs::setBevelEnabled);
@@ -337,10 +355,10 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         wireSwitch(R.id.swHideFullscreen, prefs.isHideInFullscreen(), prefs::setHideInFullscreen);
         wireSwitch(R.id.swHideLockscreen, prefs.isHideOnLockscreen(), prefs::setHideOnLockscreen);
 
-        findViewById(R.id.btnOpenFullCustomize).setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
-        findViewById(R.id.cardAppShortcuts).setOnClickListener(v ->
-                startActivity(new Intent(this, AppShortcutsActivity.class)));
+        findViewById(R.id.btnOpenFullCustomize)
+                .setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.cardAppShortcuts)
+                .setOnClickListener(v -> startActivity(new Intent(this, AppShortcutsActivity.class)));
 
         refreshIslandTabValues();
     }
@@ -353,13 +371,14 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
     private void refreshIslandTabValues() {
         updatingUiProgrammatically = true;
-        txtNudgeOffsets.setText("Offset X: " + prefs.getOffsetXDp() + " dp  •  Offset Y: " + prefs.getOffsetYDp() + " dp");
+        txtNudgeOffsets
+                .setText("Offset X: " + prefs.getOffsetXDp() + " dp  •  Offset Y: " + prefs.getOffsetYDp() + " dp");
         int w = prefs.getPillWidthDp();
         int h = prefs.getPillHeightDp();
         int ew = prefs.getExpandedWidthDp();
-        slIslandWidth.setValue(w);
-        slIslandHeight.setValue(h);
-        slIslandMaxWidth.setValue(ew);
+        ThemeHelper.setSliderValueSafe(slIslandWidth, w);
+        ThemeHelper.setSliderValueSafe(slIslandHeight, h);
+        ThemeHelper.setSliderValueSafe(slIslandMaxWidth, ew);
         txtIslandWidthVal.setText("Collapsed Width: " + w + " dp");
         txtIslandHeightVal.setText("Collapsed Height: " + h + " dp");
         txtIslandMaxWidthVal.setText("Expanded Width: " + ew + " dp");
@@ -369,8 +388,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
         int alpha = prefs.getBgAlphaPct();
         int rad = prefs.getCornerRadiusDp();
-        slShapeAlpha.setValue(alpha);
-        slShapeRadius.setValue(rad);
+        ThemeHelper.setSliderValueSafe(slShapeAlpha, alpha);
+        ThemeHelper.setSliderValueSafe(slShapeRadius, rad);
         txtShapeAlphaVal.setText("Background Alpha: " + alpha + "%");
         txtShapeRadiusVal.setText("Corner Radius: " + rad + " dp");
         updatingUiProgrammatically = false;
@@ -386,18 +405,18 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         valGestureSwipeRight = findViewById(R.id.valGestureSwipeRight);
         valGestureSwipeDown = findViewById(R.id.valGestureSwipeDown);
 
-        findViewById(R.id.rowGestureTap).setOnClickListener(v ->
-                pickGestureAction("Tap", DynaPrefs.KEY_GESTURE_TAP, GestureAction.TOGGLE_EXPAND));
-        findViewById(R.id.rowGestureDoubleTap).setOnClickListener(v ->
-                pickGestureAction("Double tap", DynaPrefs.KEY_GESTURE_DOUBLE_TAP, GestureAction.NONE));
-        findViewById(R.id.rowGestureLongPress).setOnClickListener(v ->
-                pickGestureAction("Long press", DynaPrefs.KEY_GESTURE_LONG_PRESS, GestureAction.OPEN_SHORTCUTS));
-        findViewById(R.id.rowGestureSwipeLeft).setOnClickListener(v ->
-                pickGestureAction("Swipe left", DynaPrefs.KEY_GESTURE_SWIPE_LEFT, GestureAction.NEXT_ACTIVITY));
-        findViewById(R.id.rowGestureSwipeRight).setOnClickListener(v ->
-                pickGestureAction("Swipe right", DynaPrefs.KEY_GESTURE_SWIPE_RIGHT, GestureAction.PREV_ACTIVITY));
-        findViewById(R.id.rowGestureSwipeDown).setOnClickListener(v ->
-                pickGestureAction("Swipe down", DynaPrefs.KEY_GESTURE_SWIPE_DOWN, GestureAction.TOGGLE_EXPAND));
+        findViewById(R.id.rowGestureTap).setOnClickListener(
+                v -> pickGestureAction("Tap", DynaPrefs.KEY_GESTURE_TAP, GestureAction.TOGGLE_EXPAND));
+        findViewById(R.id.rowGestureDoubleTap).setOnClickListener(
+                v -> pickGestureAction("Double tap", DynaPrefs.KEY_GESTURE_DOUBLE_TAP, GestureAction.NONE));
+        findViewById(R.id.rowGestureLongPress).setOnClickListener(
+                v -> pickGestureAction("Long press", DynaPrefs.KEY_GESTURE_LONG_PRESS, GestureAction.OPEN_SHORTCUTS));
+        findViewById(R.id.rowGestureSwipeLeft).setOnClickListener(
+                v -> pickGestureAction("Swipe left", DynaPrefs.KEY_GESTURE_SWIPE_LEFT, GestureAction.NEXT_ACTIVITY));
+        findViewById(R.id.rowGestureSwipeRight).setOnClickListener(
+                v -> pickGestureAction("Swipe right", DynaPrefs.KEY_GESTURE_SWIPE_RIGHT, GestureAction.PREV_ACTIVITY));
+        findViewById(R.id.rowGestureSwipeDown).setOnClickListener(
+                v -> pickGestureAction("Swipe down", DynaPrefs.KEY_GESTURE_SWIPE_DOWN, GestureAction.TOGGLE_EXPAND));
 
         findViewById(R.id.btnResetGestures).setOnClickListener(v -> {
             prefs.resetGesturesToDefaults();
@@ -406,9 +425,11 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         });
 
         wireSwitch(R.id.swBehaviorHaptic, prefs.isHapticEnabled(), prefs::setHapticEnabled);
-        wireSwitch(R.id.swBehaviorRequireUnlock, prefs.isRequireUnlockForGestures(), prefs::setRequireUnlockForGestures);
+        wireSwitch(R.id.swBehaviorRequireUnlock, prefs.isRequireUnlockForGestures(),
+                prefs::setRequireUnlockForGestures);
         wireSwitch(R.id.swBehaviorAutoExpand, prefs.isAutoExpandEvents(), prefs::setAutoExpandEvents);
-        wireSwitch(R.id.swBehaviorHideSensitive, prefs.isHideSensitiveOnLockEnabled(), prefs::setHideSensitiveOnLockEnabled);
+        wireSwitch(R.id.swBehaviorHideSensitive, prefs.isHideSensitiveOnLockEnabled(),
+                prefs::setHideSensitiveOnLockEnabled);
 
         refreshGestureLabels();
     }
@@ -420,7 +441,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         int checked = 0;
         for (int i = 0; i < all.length; i++) {
             labels[i] = all[i].label;
-            if (all[i] == current) checked = i;
+            if (all[i] == current)
+                checked = i;
         }
         new AlertDialog.Builder(this)
                 .setTitle(title + " action")
@@ -436,10 +458,14 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     private void refreshGestureLabels() {
         valGestureTap.setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_TAP, GestureAction.TOGGLE_EXPAND).label);
         valGestureDoubleTap.setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_DOUBLE_TAP, GestureAction.NONE).label);
-        valGestureLongPress.setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_LONG_PRESS, GestureAction.OPEN_SHORTCUTS).label);
-        valGestureSwipeLeft.setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_SWIPE_LEFT, GestureAction.NEXT_ACTIVITY).label);
-        valGestureSwipeRight.setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_SWIPE_RIGHT, GestureAction.PREV_ACTIVITY).label);
-        valGestureSwipeDown.setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_SWIPE_DOWN, GestureAction.TOGGLE_EXPAND).label);
+        valGestureLongPress
+                .setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_LONG_PRESS, GestureAction.OPEN_SHORTCUTS).label);
+        valGestureSwipeLeft
+                .setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_SWIPE_LEFT, GestureAction.NEXT_ACTIVITY).label);
+        valGestureSwipeRight
+                .setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_SWIPE_RIGHT, GestureAction.PREV_ACTIVITY).label);
+        valGestureSwipeDown
+                .setText(prefs.getGestureAction(DynaPrefs.KEY_GESTURE_SWIPE_DOWN, GestureAction.TOGGLE_EXPAND).label);
     }
 
     // --- SETTINGS TAB ---
@@ -450,8 +476,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         txtReliabilityDetail = findViewById(R.id.txtReliabilityDetail);
         toggleSettingsThemeMode = findViewById(R.id.toggleSettingsThemeMode);
 
-        findViewById(R.id.cardReliabilityCenter).setOnClickListener(v ->
-                startActivity(new Intent(this, PermissionsActivity.class)));
+        findViewById(R.id.cardReliabilityCenter)
+                .setOnClickListener(v -> startActivity(new Intent(this, PermissionsActivity.class)));
 
         MaterialSwitch swDyn = findViewById(R.id.swDynamicTheme);
         swDyn.setChecked(prefs.isDynamicThemeEnabled());
@@ -463,17 +489,25 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         });
 
         String t = prefs.getAppTheme();
-        if (DynaPrefs.THEME_LIGHT.equals(t)) toggleSettingsThemeMode.check(R.id.btnModeLight);
-        else if (DynaPrefs.THEME_AMOLED.equals(t)) toggleSettingsThemeMode.check(R.id.btnModeAmoled);
-        else if (DynaPrefs.THEME_SYSTEM.equals(t)) toggleSettingsThemeMode.check(R.id.btnModeSystem);
-        else toggleSettingsThemeMode.check(R.id.btnModeDark);
+        if (DynaPrefs.THEME_LIGHT.equals(t))
+            toggleSettingsThemeMode.check(R.id.btnModeLight);
+        else if (DynaPrefs.THEME_AMOLED.equals(t))
+            toggleSettingsThemeMode.check(R.id.btnModeAmoled);
+        else if (DynaPrefs.THEME_SYSTEM.equals(t))
+            toggleSettingsThemeMode.check(R.id.btnModeSystem);
+        else
+            toggleSettingsThemeMode.check(R.id.btnModeDark);
 
         toggleSettingsThemeMode.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
-            if (!isChecked) return;
+            if (!isChecked)
+                return;
             String chosen = DynaPrefs.THEME_DARK;
-            if (checkedId == R.id.btnModeLight) chosen = DynaPrefs.THEME_LIGHT;
-            else if (checkedId == R.id.btnModeAmoled) chosen = DynaPrefs.THEME_AMOLED;
-            else if (checkedId == R.id.btnModeSystem) chosen = DynaPrefs.THEME_SYSTEM;
+            if (checkedId == R.id.btnModeLight)
+                chosen = DynaPrefs.THEME_LIGHT;
+            else if (checkedId == R.id.btnModeAmoled)
+                chosen = DynaPrefs.THEME_AMOLED;
+            else if (checkedId == R.id.btnModeSystem)
+                chosen = DynaPrefs.THEME_SYSTEM;
 
             if (!chosen.equals(prefs.getAppTheme())) {
                 prefs.setAppTheme(chosen);
@@ -482,16 +516,16 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             }
         });
 
-        findViewById(R.id.btnBackupExport).setOnClickListener(v ->
-                exportBackupLauncher.launch("dynapulse-backup.json"));
-        findViewById(R.id.btnBackupImport).setOnClickListener(v ->
-                importBackupLauncher.launch(new String[]{"application/json", "text/plain"}));
+        findViewById(R.id.btnBackupExport)
+                .setOnClickListener(v -> exportBackupLauncher.launch("dynapulse-backup.json"));
+        findViewById(R.id.btnBackupImport).setOnClickListener(
+                v -> importBackupLauncher.launch(new String[] { "application/json", "text/plain" }));
 
-        findViewById(R.id.cardSettingsCustomize).setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.cardSettingsCustomize)
+                .setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.cardSettingsWhatsNew).setOnClickListener(v -> showWhatsNewDialog());
-        findViewById(R.id.cardPrivacy).setOnClickListener(v ->
-                startActivity(new Intent(this, PrivacyPolicyActivity.class)));
+        findViewById(R.id.cardPrivacy)
+                .setOnClickListener(v -> startActivity(new Intent(this, PrivacyPolicyActivity.class)));
     }
 
     private void showWhatsNewDialog() {
@@ -508,7 +542,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
     private void writeBackupToUri(Uri uri) {
         try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-            if (out == null) return;
+            if (out == null)
+                return;
             String json = prefs.exportToJson();
             out.write(json.getBytes(StandardCharsets.UTF_8));
             Toast.makeText(this, "Backup exported successfully.", Toast.LENGTH_SHORT).show();
@@ -519,7 +554,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
     private void readBackupFromUri(Uri uri) {
         try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) return;
+            if (in == null)
+                return;
             BufferedReader br = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             String line;
@@ -543,7 +579,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
     private void wireSwitch(int viewId, boolean initial, BoolSetter setter) {
         MaterialSwitch sw = findViewById(viewId);
-        if (sw == null) return;
+        if (sw == null)
+            return;
         sw.setChecked(initial);
         sw.setOnCheckedChangeListener((b, isChecked) -> {
             if (!updatingUiProgrammatically) {
@@ -556,11 +593,13 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         View header = findViewById(headerId);
         View body = findViewById(bodyId);
         TextView arrow = findViewById(arrowId);
-        if (header == null || body == null) return;
+        if (header == null || body == null)
+            return;
         header.setOnClickListener(v -> {
             boolean show = body.getVisibility() != View.VISIBLE;
             body.setVisibility(show ? View.VISIBLE : View.GONE);
-            if (arrow != null) arrow.setText(show ? "⌃" : "⌄");
+            if (arrow != null)
+                arrow.setText(show ? "⌃" : "⌄");
         });
     }
 
@@ -618,7 +657,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             Toast.makeText(this, "Dynamic Island stopped: " + err, Toast.LENGTH_LONG).show();
             DynamicIslandService.clearLastStartupError();
         }
-        if (prefs.isIslandEnabled() && PermissionManager.hasEssentialOverlayPermission(this) && !DynamicIslandService.isRunning()) {
+        if (prefs.isIslandEnabled() && PermissionManager.hasEssentialOverlayPermission(this)
+                && !DynamicIslandService.isRunning()) {
             boolean ok = DynamicIslandService.startSafely(this);
             if (!ok) {
                 prefs.setIslandEnabled(false);
@@ -629,7 +669,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     private void updateCutoutBanner() {
         View decor = getWindow().getDecorView();
         decor.post(() -> {
-            if (isFinishing() || isDestroyed()) return;
+            if (isFinishing() || isDestroyed())
+                return;
             CutoutHelper.CutoutInfo info = CutoutHelper.detectCutout(this, decor);
             if (info.hasCutout && info.isCenteredPunchHole) {
                 txtCutoutSummary.setText("Centered punch-hole cutout detected");
@@ -647,10 +688,14 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         txtStatusTitle.setText(active ? "Active" : "Paused");
 
         List<String> missing = new ArrayList<>();
-        if (!PermissionManager.hasEssentialOverlayPermission(this)) missing.add("Display Over Other Apps");
-        if (!PermissionManager.isNotificationListenerEnabled(this)) missing.add("Notification & Media Access");
-        if (!PermissionManager.hasPostNotificationsPermission(this)) missing.add("Post Notifications");
-        if (!PermissionManager.isAccessibilityOverlayEnabled(this)) missing.add("Full Camera Touch (Accessibility)");
+        if (!PermissionManager.hasEssentialOverlayPermission(this))
+            missing.add("Display Over Other Apps");
+        if (!PermissionManager.isNotificationListenerEnabled(this))
+            missing.add("Notification & Media Access");
+        if (!PermissionManager.hasPostNotificationsPermission(this))
+            missing.add("Post Notifications");
+        if (!PermissionManager.isAccessibilityOverlayEnabled(this))
+            missing.add("Full Camera Touch (Accessibility)");
 
         if (missing.isEmpty()) {
             cardPermissionBanner.setVisibility(View.GONE);
@@ -680,7 +725,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             txtReliabilityStatus.setText("Battery saver is set to Optimized / Restricted");
             txtReliabilityStatus.setTextColor(ContextCompat.getColor(this, R.color.dyna_amber));
             iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dyna_amber));
-            txtReliabilityDetail.setText("On Redmi K50i / HyperOS, tap here to set Battery Saver to 'No restrictions'.");
+            txtReliabilityDetail
+                    .setText("On Redmi K50i / HyperOS, tap here to set Battery Saver to 'No restrictions'.");
         } else {
             txtReliabilityStatus.setText("Service idle (paused by user)");
             txtReliabilityStatus.setTextColor(ContextCompat.getColor(this, R.color.dark_text_secondary));
@@ -715,7 +761,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
     @Override
     public void onStopwatchTick(boolean running, boolean paused, long elapsedMs) {
-        if (!running && !paused && !showingStopwatch) return;
+        if (!running && !paused && !showingStopwatch)
+            return;
         showingStopwatch = running || paused;
         txtTimerReadout.setText(TimerStopwatchManager.formatDuration(elapsedMs));
         timerActiveControlsRow.setVisibility((running || paused) ? View.VISIBLE : View.GONE);

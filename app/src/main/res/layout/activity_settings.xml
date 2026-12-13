@@ -124,7 +124,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:stepSize="2"
-                        android:valueFrom="84"
+                        android:valueFrom="76"
                         android:valueTo="240" />
 
                     <TextView
@@ -141,7 +141,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:stepSize="2"
-                        android:valueFrom="300"
+                        android:valueFrom="296"
                         android:valueTo="410" />
 
                     <TextView
@@ -191,7 +191,7 @@
                         android:id="@+id/sliderOffsetX"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:stepSize="2"
+                        android:stepSize="1"
                         android:valueFrom="-80"
                         android:valueTo="80" />
 
