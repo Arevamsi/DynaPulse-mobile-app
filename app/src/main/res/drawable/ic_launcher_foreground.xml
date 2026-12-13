@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer subtle glow ring -->
+    <path
+        android:fillColor="#1F38BDF8"
+        android:pathData="M24,40 h60 a14,14 0 0 1 0,28 h-60 a14,14 0 0 1 0,-28 z" />
+    <!-- Signature black Dynamic Pill -->
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.8"
+        android:pathData="M27,43 h54 a11,11 0 0 1 0,22 h-54 a11,11 0 0 1 0,-22 z" />
+    <!-- Centered punch-hole accent dot -->
+    <path
+        android:fillColor="#16202E"
+        android:strokeColor="#334155"
+        android:strokeWidth="1.2"
+        android:pathData="M54,49.5 a4.5,4.5 0 1 0 0,9 a4.5,4.5 0 1 0 0,-9 z" />
+    <!-- Left pulse indicator -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M35,51.5 a2.5,2.5 0 1 0 0,5 a2.5,2.5 0 1 0 0,-5 z" />
+    <!-- Right audio waveform bars -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M67,51 h2 v6 h-2 z M71,49 h2 v10 h-2 z M75,52 h2 v4 h-2 z" />
+</vector>

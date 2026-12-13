@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand & Shima-inspired M3 Accents -->
+    <color name="dyna_accent">#9CB0FF</color>
+    <color name="dyna_accent_dark">#4A62CC</color>
+    <color name="dyna_accent_soft">#229CB0FF</color>
+    <color name="dyna_emerald">#34D399</color>
+    <color name="dyna_emerald_soft">#2434D399</color>
+    <color name="dyna_amber">#FF9F0A</color>
+    <color name="dyna_amber_soft">#24FF9F0A</color>
+    <color name="dyna_rose">#FF453A</color>
+    <color name="dyna_rose_soft">#24FF453A</color>
+    <color name="dyna_violet">#A78BFA</color>
+    <color name="dyna_cyan">#64D2FF</color>
+
+    <!-- Island Floating Pill (Pure AMOLED Black) -->
+    <color name="island_black">#000000</color>
+    <color name="island_stroke">#262C36</color>
+    <color name="island_surface_inner">#1C1C1E</color>
+    <color name="island_text_primary">#FFFFFF</color>
+    <color name="island_text_secondary">#8E8E93</color>
+
+    <!-- Light Theme Palette -->
+    <color name="light_bg">#F3F5FA</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_surface_variant">#E8ECF5</color>
+    <color name="light_outline">#DDE3F0</color>
+    <color name="light_text_primary">#11131C</color>
+    <color name="light_text_secondary">#555D75</color>
+
+    <!-- Deep Slate-Navy Dark Theme Palette (Matches reference video) -->
+    <color name="dark_bg">#11131C</color>
+    <color name="dark_surface">#191C28</color>
+    <color name="dark_surface_variant">#232736</color>
+    <color name="dark_outline">#272C3D</color>
+    <color name="dark_text_primary">#F2F4FA</color>
+    <color name="dark_text_secondary">#9AA2BC</color>
+
+    <!-- AMOLED Theme Palette -->
+    <color name="amoled_bg">#000000</color>
+    <color name="amoled_surface">#0F1118</color>
+    <color name="amoled_surface_variant">#1A1E2A</color>
+    <color name="amoled_outline">#222634</color>
+</resources>

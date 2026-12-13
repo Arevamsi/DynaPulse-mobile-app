@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="dynaBg" format="color" />
+    <attr name="dynaSurface" format="color" />
+    <attr name="dynaSurfaceVariant" format="color" />
+    <attr name="dynaOutline" format="color" />
+    <attr name="dynaTextPrimary" format="color" />
+    <attr name="dynaTextSecondary" format="color" />
+</resources>

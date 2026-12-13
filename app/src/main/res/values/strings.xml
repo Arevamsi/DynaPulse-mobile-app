@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DynaPulse</string>
+    <string name="app_tagline">Dynamic Island for Android</string>
+    <string name="notification_listener_label">DynaPulse Notification &amp; Media Bridge</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_island_service_name">DynaPulse Overlay Service</string>
+    <string name="channel_island_service_desc">Keeps your floating Dynamic Island responsive across apps.</string>
+    <string name="channel_alerts_name">Charging &amp; Timer Alerts</string>
+    <string name="channel_alerts_desc">Alerts when battery charging finishes or a countdown timer completes.</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="fgs_title">DynaPulse is active</string>
+    <string name="fgs_text">Tap to configure your floating Dynamic Island.</string>
+
+    <!-- Dashboard -->
+    <string name="island_active">Dynamic Island Active</string>
+    <string name="island_inactive">Dynamic Island Paused</string>
+    <string name="island_active_sub">Floating cleanly around your camera cutout</string>
+    <string name="island_inactive_sub">Enable to display the pill overlay across apps</string>
+    <string name="permissions_missing_banner">Permissions needed for full functionality</string>
+    <string name="grant_now">Setup</string>
+
+    <!-- Quick Preview & Tools -->
+    <string name="quick_test_title">Live Island Controls</string>
+    <string name="btn_test_expand">Toggle Expand</string>
+    <string name="btn_test_charging">Charging</string>
+    <string name="btn_test_volume">Volume</string>
+    <string name="btn_test_notif">Notification</string>
+
+    <!-- Timer & Stopwatch -->
+    <string name="timer_section_title">Timer &amp; Stopwatch</string>
+    <string name="timer_1m">1 min</string>
+    <string name="timer_3m">3 min</string>
+    <string name="timer_5m">5 min</string>
+    <string name="stopwatch_start">Stopwatch</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="reset">Reset</string>
+    <string name="timer_finished_title">Timer Complete</string>
+    <string name="timer_finished_body">Your DynaPulse countdown timer has finished.</string>
+
+    <!-- Charging Complete -->
+    <string name="charging_complete_title">Battery Fully Charged</string>
+    <string name="charging_complete_body">Your device reached 100% battery.</string>
+
+    <!-- Navigation & Settings -->
+    <string name="customize_island">Customize Island</string>
+    <string name="permissions_setup">Permissions &amp; Redmi K50i Setup</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="settings_title">Customize DynaPulse</string>
+    <string name="permissions_title">Permissions &amp; Compatibility</string>
+    <string name="privacy_title">Privacy Policy</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Meet DynaPulse</string>
+    <string name="onboarding_welcome_body">A fluid, native Android Dynamic Island built around your front camera punch-hole. Control music, monitor charging, glance at timers, and preview alerts from any app.</string>
+    <string name="onboarding_privacy_title">Transparent Permissions</string>
+    <string name="onboarding_privacy_body">DynaPulse runs 100% locally on your phone with zero internet permission. Notification previews and media sessions stay in memory only and are never recorded or transmitted.</string>
+    <string name="onboarding_ready_title">Tailored for Redmi K50i &amp; Android 14</string>
+    <string name="onboarding_ready_body">We use Android display cutout metrics to align with your centered punch-hole camera without activating the camera hardware. Fine-tune position anytime in Settings.</string>
+    <string name="get_started">Continue</string>
+    <string name="launch_dynapulse">Launch DynaPulse</string>
+    <string name="skip">Skip</string>
+
+    <!-- Island States -->
+    <string name="island_idle_title">DynaPulse Ready</string>
+    <string name="island_idle_subtitle">Tap to collapse or open dashboard</string>
+    <string name="island_open_app">Open App</string>
+    <string name="island_dismiss">Dismiss</string>
+    <string name="island_sensitive_hidden">Sensitive content hidden</string>
+    <string name="island_preview_disabled">Notification preview hidden by your privacy setting</string>
+    <string name="charging_fast">Fast Charging</string>
+    <string name="charging_normal">Charging</string>
+    <string name="charging_full">Charging Complete</string>
+</resources>

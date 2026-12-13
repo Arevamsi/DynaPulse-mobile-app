@@ -1,0 +1,1630 @@
+package com.dynapulse.island.ui.island;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.dynapulse.island.R;
+import com.dynapulse.island.animation.IslandAnimatorController;
+import com.dynapulse.island.notification.IslandNotificationData;
+import com.dynapulse.island.prefs.DynaPrefs;
+import com.dynapulse.island.prefs.GestureAction;
+import com.dynapulse.island.receiver.SystemAlertsMonitor.AlertType;
+import com.dynapulse.island.receiver.VolumeBroadcastReceiver;
+import com.dynapulse.island.shortcut.AppShortcutManager.AppEntry;
+import com.dynapulse.island.timer.TimerStopwatchManager;
+import com.dynapulse.island.ui.island.IslandState.ExpandLevel;
+import com.dynapulse.island.ui.island.IslandState.IslandMode;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Pure-black Apple/Shima Dynamic Island floating overlay view.
+ * Supports secondary mini-pill, spring expand/collapse, configurable gestures,
+ * interactive Music SeekBar, expandable multi-stream Volume drawer, and App Shortcuts.
+ */
+@SuppressLint("ViewConstructor")
+public class DynamicIslandView extends FrameLayout {
+
+    public interface ActionCallback {
+        void onIslandSingleTap();
+        void onIslandDoubleTap();
+        void onIslandLongPress();
+        void onSwipeLeft();
+        void onSwipeRight();
+        void onSwipeDown();
+        void onOutsideTapped();
+        void onSecondaryPillTapped(IslandMode secondaryMode);
+
+        void onMusicPlayPause();
+        void onMusicNext();
+        void onMusicPrev();
+        void onMusicSeek(long positionMs);
+        void onMusicOpenApp();
+
+        void onCallPrimaryAction(IslandNotificationData callData);
+        void onCallSecondaryAction(IslandNotificationData callData);
+
+        void onNotificationOpen(IslandNotificationData data);
+        void onNotificationDismiss(IslandNotificationData data);
+
+        void onTimerToggle(boolean isStopwatch);
+        void onTimerReset(boolean isStopwatch);
+        void onCycleTimer();
+
+        void onVolumeChangedFromSlider(int streamType, int percent);
+        void onVolumeStreamIndexChanged(int streamType, int index);
+        void onVolumeMuteToggle(int streamType);
+        void onVolumeVibrateToggle();
+        void onVolumeOutputClicked();
+        void onVolumeStreamsDrawerToggled(boolean open);
+
+        void onToggleFlashlightClicked();
+        void onShowShortcutsPanel();
+        void onShortcutClicked(AppEntry entry);
+        void onOpenMainApp();
+    }
+
+    private final ActionCallback callback;
+    private final IslandAnimatorController animatorController;
+    private final GradientDrawable pillBackground;
+    private final GradientDrawable secondaryBgLeft;
+    private final GradientDrawable secondaryBgRight;
+    private final Handler touchHandler = new Handler(Looper.getMainLooper());
+    private final List<View> interactiveChildViews = new ArrayList<>();
+    private final int[] tmpLocation = new int[2];
+    private final float tapSlopPx;
+    private final float swipeThresholdPx;
+
+    private boolean doubleTapActionEnabled = false;
+    private boolean hideWhenEmptyEnabled = false;
+    private boolean trackingInteractiveChild = false;
+    private float downRawX = 0f;
+    private float downRawY = 0f;
+    private long downTimeMs = 0L;
+    private boolean movedBeyondTap = false;
+    private boolean longPressFired = false;
+    private long lastTapUpMs = 0L;
+
+    private final Runnable longPressRunnable;
+    private final Runnable pendingSingleTapRunnable;
+
+    // Secondary pills & outer touch wrapper
+    private final View outerWrapper;
+    private final View secondaryPillLeft;
+    private final ImageView secondaryLeftIcon;
+    private final View secondaryPillRight;
+    private final ImageView secondaryRightIcon;
+
+    // Compact views
+    private final View compactContainer;
+    private final View compactLeftWrapper;
+    private final ProgressBar compactProgressRing;
+    private final ImageView compactLeftImage;
+    private final TextView compactLeftText;
+    private final View compactCutoutSpacer;
+    private final TextView compactRightText;
+    private final ImageView compactRightIcon;
+    private final View compactWaveformContainer;
+    private final View[] compactWaveformBars;
+
+    // Expanded root + context bar
+    private final NestedScrollView expandedScrollContainer;
+    private final View expandedContextBar;
+    private final TextView txtActivityIndicator;
+    private final TextView btnContextShortcuts;
+    private final TextView btnContextSettings;
+
+    // Music panel
+    private final View panelMusic;
+    private final ImageView musicAlbumArt;
+    private final TextView musicTitle;
+    private final TextView musicArtist;
+    private final View[] expandedWaveformBars;
+    private final TextView musicElapsed;
+    private final SeekBar musicSeekBar;
+    private final TextView musicRemaining;
+    private final ImageButton btnMusicPrev;
+    private final ImageButton btnMusicPlayPause;
+    private final ImageButton btnMusicNext;
+    private final ImageButton btnMusicOpenApp;
+
+    // Call panel
+    private final View panelCall;
+    private final ImageView callAvatar;
+    private final TextView callSubtitle;
+    private final TextView callTitle;
+    private final ImageButton btnCallDecline;
+    private final ImageButton btnCallAnswer;
+
+    // Navigation panel
+    private final View panelNavigation;
+    private final ImageView navArrowIcon;
+    private final TextView navDistanceText;
+    private final TextView navInstructionText;
+    private final ImageView navAppIcon;
+    private final TextView navEtaText;
+
+    // Timer / Stopwatch panel
+    private final View panelTimer;
+    private final ImageButton btnTimerCircleToggle;
+    private final ImageButton btnTimerCircleReset;
+    private final TextView timerLabelText;
+    private final TextView timerCountdownText;
+
+    // Charging / Low battery panel
+    private final View panelCharging;
+    private final TextView chargingStatusLabel;
+    private final TextView chargingDetailLabel;
+    private final TextView chargingPercentText;
+    private final ImageView chargingIcon;
+
+    // Volume panel (Shima-style expandable multi-stream card)
+    private final View panelVolume;
+    private final ImageButton btnVolumeMuteToggle;
+    private final TextView volumeStreamLabel;
+    private final TextView volumeOutputDevice;
+    private final TextView volumePercentText;
+    private final TextView btnVolumeExpandStreams;
+    private final SeekBar volumeSeekBar;
+    private final TextView chipVolMute;
+    private final TextView chipVolVibrate;
+    private final TextView chipVolOutput;
+    private final View volumeStreamsDrawer;
+    private final TextView txtStreamMediaVal;
+    private final SeekBar seekStreamMedia;
+    private final TextView txtStreamRingVal;
+    private final SeekBar seekStreamRing;
+    private final TextView txtStreamNotifVal;
+    private final SeekBar seekStreamNotif;
+    private final TextView txtStreamAlarmVal;
+    private final SeekBar seekStreamAlarm;
+    private final TextView txtVolumeRingerMode;
+
+    // Generic notification / live / connectivity / system alert panel
+    private final View panelGenericInfo;
+    private final ImageView genericLeftIcon;
+    private final TextView genericSubLabel;
+    private final TextView genericTitle;
+    private final TextView genericBody;
+    private final ProgressBar genericLiveProgress;
+    private final View genericActionRow;
+    private final TextView btnGenericDismiss;
+    private final TextView btnGenericOpen;
+
+    // Shortcuts panel
+    private final View panelShortcuts;
+    private final IslandShortcutAdapter shortcutAdapter;
+
+    private ExpandLevel expandLevel = ExpandLevel.COMPACT;
+    private IslandMode currentMode = IslandMode.IDLE;
+    private IslandMode currentSecondaryMode = null;
+    private boolean contextBarVisible = false;
+    private boolean streamsDrawerOpen = false;
+
+    private IslandNotificationData boundNotif;
+    private IslandNotificationData boundCall;
+    private boolean currentIsStopwatch = false;
+    private int boundVolumeStream = AudioManager.STREAM_MUSIC;
+    private long boundMediaDurationMs = 0L;
+    private String lastMediaTitle = "";
+    private boolean userSeekingMusic = false;
+    private boolean userSeekingVolume = false;
+    private boolean sysAlertIsFlashlight = false;
+
+    private float currentRadiusPx;
+    private final int alertStrokePx;
+
+    public DynamicIslandView(
+            Context context,
+            IslandAnimatorController animatorController,
+            ActionCallback callback
+    ) {
+        super(context);
+        this.animatorController = animatorController;
+        this.callback = callback;
+        this.longPressRunnable = () -> {
+            longPressFired = true;
+            if (this.callback != null) {
+                this.callback.onIslandLongPress();
+            }
+        };
+        this.pendingSingleTapRunnable = () -> {
+            if (this.callback != null) {
+                this.callback.onIslandSingleTap();
+            }
+        };
+        this.alertStrokePx = Math.max(2, CutoutHelper.dpToPx(context, 2));
+        this.tapSlopPx = CutoutHelper.dpToPx(context, 18);
+        this.swipeThresholdPx = CutoutHelper.dpToPx(context, 22);
+
+        LayoutInflater.from(context).inflate(R.layout.layout_dynamic_island, this, true);
+
+        outerWrapper = findViewById(R.id.islandOuterWrapper);
+        secondaryPillLeft = findViewById(R.id.secondaryPillLeft);
+        secondaryLeftIcon = findViewById(R.id.secondaryLeftIcon);
+        secondaryPillRight = findViewById(R.id.secondaryPillRight);
+        secondaryRightIcon = findViewById(R.id.secondaryRightIcon);
+
+        secondaryBgLeft = makeCircleBg();
+        secondaryBgRight = makeCircleBg();
+        secondaryPillLeft.setBackground(secondaryBgLeft);
+        secondaryPillRight.setBackground(secondaryBgRight);
+
+        View rootPill = findViewById(R.id.islandRootPill);
+        pillBackground = new GradientDrawable();
+        pillBackground.setColor(Color.BLACK);
+        pillBackground.setStroke(0, Color.TRANSPARENT);
+        currentRadiusPx = CutoutHelper.dpToPx(context, DynaPrefs.DEFAULT_CORNER_RADIUS_DP);
+        pillBackground.setCornerRadius(currentRadiusPx);
+        rootPill.setBackground(pillBackground);
+
+        // Compact
+        compactContainer = findViewById(R.id.islandCompactContainer);
+        compactLeftWrapper = findViewById(R.id.compactLeftWrapper);
+        compactProgressRing = findViewById(R.id.compactProgressRing);
+        compactLeftImage = findViewById(R.id.compactLeftImage);
+        compactLeftText = findViewById(R.id.compactLeftText);
+        compactCutoutSpacer = findViewById(R.id.compactCutoutSpacer);
+        compactRightText = findViewById(R.id.compactRightText);
+        compactRightIcon = findViewById(R.id.compactRightIcon);
+        compactWaveformContainer = findViewById(R.id.compactWaveformContainer);
+        compactWaveformBars = new View[]{
+                findViewById(R.id.wfBar1),
+                findViewById(R.id.wfBar2),
+                findViewById(R.id.wfBar3),
+                findViewById(R.id.wfBar4),
+                findViewById(R.id.wfBar5),
+                findViewById(R.id.wfBar6)
+        };
+
+        // Expanded root
+        expandedScrollContainer = findViewById(R.id.islandExpandedContainer);
+        expandedContextBar = findViewById(R.id.expandedContextBar);
+        txtActivityIndicator = findViewById(R.id.txtActivityIndicator);
+        btnContextShortcuts = findViewById(R.id.btnContextShortcuts);
+        btnContextSettings = findViewById(R.id.btnContextSettings);
+
+        // Music
+        panelMusic = findViewById(R.id.panelMusic);
+        musicAlbumArt = findViewById(R.id.musicAlbumArt);
+        musicTitle = findViewById(R.id.musicTitle);
+        musicArtist = findViewById(R.id.musicArtist);
+        expandedWaveformBars = new View[]{
+                findViewById(R.id.exWf1),
+                findViewById(R.id.exWf2),
+                findViewById(R.id.exWf3),
+                findViewById(R.id.exWf4),
+                findViewById(R.id.exWf5)
+        };
+        musicElapsed = findViewById(R.id.musicElapsed);
+        musicSeekBar = findViewById(R.id.musicSeekBar);
+        musicRemaining = findViewById(R.id.musicRemaining);
+        btnMusicPrev = findViewById(R.id.btnMusicPrev);
+        btnMusicPlayPause = findViewById(R.id.btnMusicPlayPause);
+        btnMusicNext = findViewById(R.id.btnMusicNext);
+        btnMusicOpenApp = findViewById(R.id.btnMusicOpenApp);
+
+        // Call
+        panelCall = findViewById(R.id.panelCall);
+        callAvatar = findViewById(R.id.callAvatar);
+        callSubtitle = findViewById(R.id.callSubtitle);
+        callTitle = findViewById(R.id.callTitle);
+        btnCallDecline = findViewById(R.id.btnCallDecline);
+        btnCallAnswer = findViewById(R.id.btnCallAnswer);
+
+        // Navigation
+        panelNavigation = findViewById(R.id.panelNavigation);
+        navArrowIcon = findViewById(R.id.navArrowIcon);
+        navDistanceText = findViewById(R.id.navDistanceText);
+        navInstructionText = findViewById(R.id.navInstructionText);
+        navAppIcon = findViewById(R.id.navAppIcon);
+        navEtaText = findViewById(R.id.navEtaText);
+
+        // Timer
+        panelTimer = findViewById(R.id.panelTimer);
+        btnTimerCircleToggle = findViewById(R.id.btnTimerCircleToggle);
+        btnTimerCircleReset = findViewById(R.id.btnTimerCircleReset);
+        timerLabelText = findViewById(R.id.timerLabelText);
+        timerCountdownText = findViewById(R.id.timerCountdownText);
+
+        // Charging
+        panelCharging = findViewById(R.id.panelCharging);
+        chargingStatusLabel = findViewById(R.id.chargingStatusLabel);
+        chargingDetailLabel = findViewById(R.id.chargingDetailLabel);
+        chargingPercentText = findViewById(R.id.chargingPercentText);
+        chargingIcon = findViewById(R.id.chargingIcon);
+
+        // Volume
+        panelVolume = findViewById(R.id.panelVolume);
+        btnVolumeMuteToggle = findViewById(R.id.btnVolumeMuteToggle);
+        volumeStreamLabel = findViewById(R.id.volumeStreamLabel);
+        volumeOutputDevice = findViewById(R.id.volumeOutputDevice);
+        volumePercentText = findViewById(R.id.volumePercentText);
+        btnVolumeExpandStreams = findViewById(R.id.btnVolumeExpandStreams);
+        volumeSeekBar = findViewById(R.id.volumeSeekBar);
+        chipVolMute = findViewById(R.id.chipVolMute);
+        chipVolVibrate = findViewById(R.id.chipVolVibrate);
+        chipVolOutput = findViewById(R.id.chipVolOutput);
+        volumeStreamsDrawer = findViewById(R.id.volumeStreamsDrawer);
+        txtStreamMediaVal = findViewById(R.id.txtStreamMediaVal);
+        seekStreamMedia = findViewById(R.id.seekStreamMedia);
+        txtStreamRingVal = findViewById(R.id.txtStreamRingVal);
+        seekStreamRing = findViewById(R.id.seekStreamRing);
+        txtStreamNotifVal = findViewById(R.id.txtStreamNotifVal);
+        seekStreamNotif = findViewById(R.id.seekStreamNotif);
+        txtStreamAlarmVal = findViewById(R.id.txtStreamAlarmVal);
+        seekStreamAlarm = findViewById(R.id.seekStreamAlarm);
+        txtVolumeRingerMode = findViewById(R.id.txtVolumeRingerMode);
+
+        // Generic
+        panelGenericInfo = findViewById(R.id.panelGenericInfo);
+        genericLeftIcon = findViewById(R.id.genericLeftIcon);
+        genericSubLabel = findViewById(R.id.genericSubLabel);
+        genericTitle = findViewById(R.id.genericTitle);
+        genericBody = findViewById(R.id.genericBody);
+        genericLiveProgress = findViewById(R.id.genericLiveProgress);
+        genericActionRow = findViewById(R.id.genericActionRow);
+        btnGenericDismiss = findViewById(R.id.btnGenericDismiss);
+        btnGenericOpen = findViewById(R.id.btnGenericOpen);
+
+        // Shortcuts
+        panelShortcuts = findViewById(R.id.panelShortcuts);
+        RecyclerView recyclerShortcuts = findViewById(R.id.recyclerIslandShortcuts);
+        recyclerShortcuts.setLayoutManager(
+                new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+        shortcutAdapter = new IslandShortcutAdapter(entry -> {
+            if (callback != null) callback.onShortcutClicked(entry);
+        });
+        recyclerShortcuts.setAdapter(shortcutAdapter);
+
+        wireInteractiveControls(recyclerShortcuts);
+    }
+
+    private GradientDrawable makeCircleBg() {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(Color.BLACK);
+        return d;
+    }
+
+    private void wireInteractiveControls(RecyclerView recyclerShortcuts) {
+        interactiveChildViews.addAll(Arrays.asList(
+                secondaryPillLeft,
+                secondaryPillRight,
+                btnContextShortcuts,
+                btnContextSettings,
+                musicSeekBar,
+                btnMusicPrev,
+                btnMusicPlayPause,
+                btnMusicNext,
+                btnMusicOpenApp,
+                btnCallAnswer,
+                btnCallDecline,
+                btnTimerCircleToggle,
+                btnTimerCircleReset,
+                timerLabelText,
+                btnVolumeMuteToggle,
+                chipVolMute,
+                chipVolVibrate,
+                chipVolOutput,
+                txtVolumeRingerMode,
+                btnVolumeExpandStreams,
+                volumeSeekBar,
+                seekStreamMedia,
+                seekStreamRing,
+                seekStreamNotif,
+                seekStreamAlarm,
+                btnGenericOpen,
+                btnGenericDismiss,
+                recyclerShortcuts
+        ));
+
+        OnClickListener secondaryClick = v -> {
+            if (callback != null && currentSecondaryMode != null) {
+                callback.onSecondaryPillTapped(currentSecondaryMode);
+            }
+        };
+        secondaryPillLeft.setOnClickListener(secondaryClick);
+        secondaryPillRight.setOnClickListener(secondaryClick);
+
+        btnContextShortcuts.setOnClickListener(v -> {
+            if (callback != null) callback.onShowShortcutsPanel();
+        });
+        btnContextSettings.setOnClickListener(v -> {
+            if (callback != null) callback.onOpenMainApp();
+        });
+
+        btnMusicPrev.setOnClickListener(v -> { if (callback != null) callback.onMusicPrev(); });
+        btnMusicPlayPause.setOnClickListener(v -> { if (callback != null) callback.onMusicPlayPause(); });
+        btnMusicNext.setOnClickListener(v -> { if (callback != null) callback.onMusicNext(); });
+        btnMusicOpenApp.setOnClickListener(v -> { if (callback != null) callback.onMusicOpenApp(); });
+
+        musicSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && boundMediaDurationMs > 0) {
+                    long pos = Math.round((progress / 1000f) * boundMediaDurationMs);
+                    updateMusicTimestamps(pos, boundMediaDurationMs);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { userSeekingMusic = true; }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                userSeekingMusic = false;
+                if (callback != null && boundMediaDurationMs > 0) {
+                    long pos = Math.round((seekBar.getProgress() / 1000f) * boundMediaDurationMs);
+                    callback.onMusicSeek(pos);
+                }
+            }
+        });
+
+        btnCallAnswer.setOnClickListener(v -> {
+            if (callback != null && boundCall != null) callback.onCallPrimaryAction(boundCall);
+        });
+        btnCallDecline.setOnClickListener(v -> {
+            if (callback != null && boundCall != null) callback.onCallSecondaryAction(boundCall);
+        });
+
+        btnTimerCircleToggle.setOnClickListener(v -> {
+            if (callback != null) callback.onTimerToggle(currentIsStopwatch);
+        });
+        btnTimerCircleReset.setOnClickListener(v -> {
+            if (callback != null) callback.onTimerReset(currentIsStopwatch);
+        });
+        timerLabelText.setOnClickListener(v -> {
+            if (callback != null && !currentIsStopwatch) callback.onCycleTimer();
+        });
+
+        // Volume controls
+        btnVolumeMuteToggle.setOnClickListener(v -> {
+            if (callback != null) callback.onVolumeMuteToggle(boundVolumeStream);
+        });
+        chipVolMute.setOnClickListener(v -> {
+            if (callback != null) callback.onVolumeMuteToggle(boundVolumeStream);
+        });
+        chipVolVibrate.setOnClickListener(v -> {
+            if (callback != null) callback.onVolumeVibrateToggle();
+        });
+        chipVolOutput.setOnClickListener(v -> {
+            if (callback != null) callback.onVolumeOutputClicked();
+        });
+        txtVolumeRingerMode.setOnClickListener(v -> {
+            if (callback != null) callback.onVolumeVibrateToggle();
+        });
+        btnVolumeExpandStreams.setOnClickListener(v -> {
+            streamsDrawerOpen = !streamsDrawerOpen;
+            volumeStreamsDrawer.setVisibility(streamsDrawerOpen ? VISIBLE : GONE);
+            btnVolumeExpandStreams.setText(streamsDrawerOpen ? "⌃" : "⌄");
+            if (callback != null) callback.onVolumeStreamsDrawerToggled(streamsDrawerOpen);
+        });
+
+        volumeSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    volumePercentText.setText(progress + "%");
+                    if (callback != null) callback.onVolumeChangedFromSlider(boundVolumeStream, progress);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { userSeekingVolume = true; }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { userSeekingVolume = false; }
+        });
+
+        wireMiniStreamSeek(seekStreamMedia, AudioManager.STREAM_MUSIC, txtStreamMediaVal, "MEDIA");
+        wireMiniStreamSeek(seekStreamRing, AudioManager.STREAM_RING, txtStreamRingVal, "RING");
+        wireMiniStreamSeek(seekStreamNotif, AudioManager.STREAM_NOTIFICATION, txtStreamNotifVal, "NOTIF");
+        wireMiniStreamSeek(seekStreamAlarm, AudioManager.STREAM_ALARM, txtStreamAlarmVal, "ALARM");
+
+        btnGenericOpen.setOnClickListener(v -> {
+            if (sysAlertIsFlashlight && callback != null) {
+                callback.onToggleFlashlightClicked();
+                return;
+            }
+            if (callback != null && boundNotif != null) {
+                callback.onNotificationOpen(boundNotif);
+            }
+        });
+        btnGenericDismiss.setOnClickListener(v -> {
+            if (callback != null && boundNotif != null) callback.onNotificationDismiss(boundNotif);
+        });
+    }
+
+    private void wireMiniStreamSeek(SeekBar bar, int streamType, TextView labelView, String prefix) {
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    labelView.setText(prefix + "  " + progress + "/" + seekBar.getMax());
+                    if (callback != null) callback.onVolumeStreamIndexChanged(streamType, progress);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+    }
+
+    public enum TouchGestureResult {
+        TAP,
+        SWIPE_LEFT,
+        SWIPE_RIGHT,
+        SWIPE_VERTICAL,
+        IGNORED
+    }
+
+    /**
+     * Pure gesture classifier for tap vs swipe detection with forgiving tap slop.
+     */
+    public static TouchGestureResult classifyTouchRelease(
+            float dx,
+            float dy,
+            long durationMs,
+            boolean movedBeyondTap,
+            float swipeThresholdPx
+    ) {
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > swipeThresholdPx) {
+            return dx < 0 ? TouchGestureResult.SWIPE_LEFT : TouchGestureResult.SWIPE_RIGHT;
+        }
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > swipeThresholdPx) {
+            return TouchGestureResult.SWIPE_VERTICAL;
+        }
+        if (!movedBeyondTap && durationMs < 450L) {
+            return TouchGestureResult.TAP;
+        }
+        return TouchGestureResult.IGNORED;
+    }
+
+    private boolean isTouchInsideAnyInteractiveView(MotionEvent ev) {
+        float x = ev.getX();
+        float y = ev.getY();
+        for (View child : interactiveChildViews) {
+            if (child == null || !child.isShown() || !child.isEnabled()) {
+                continue;
+            }
+            child.getLocationInWindow(tmpLocation);
+            int left = tmpLocation[0];
+            int top = tmpLocation[1];
+            int right = left + child.getWidth();
+            int bottom = top + child.getHeight();
+            if (x >= left && x <= right && y >= top && y <= bottom) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev == null) {
+            return false;
+        }
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_OUTSIDE) {
+            if (expandLevel == ExpandLevel.EXPANDED && callback != null) {
+                callback.onOutsideTapped();
+            }
+            return false;
+        }
+
+        if (action == MotionEvent.ACTION_DOWN) {
+            touchHandler.removeCallbacks(longPressRunnable);
+            trackingInteractiveChild = isTouchInsideAnyInteractiveView(ev);
+            if (trackingInteractiveChild) {
+                return super.dispatchTouchEvent(ev);
+            }
+            downRawX = ev.getRawX();
+            downRawY = ev.getRawY();
+            downTimeMs = SystemClock.uptimeMillis();
+            movedBeyondTap = false;
+            longPressFired = false;
+            touchHandler.postDelayed(longPressRunnable, 520L);
+            super.dispatchTouchEvent(ev);
+            return true;
+        }
+
+        if (trackingInteractiveChild) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                trackingInteractiveChild = false;
+            }
+            return super.dispatchTouchEvent(ev);
+        }
+
+        if (action == MotionEvent.ACTION_MOVE) {
+            float dx = ev.getRawX() - downRawX;
+            float dy = ev.getRawY() - downRawY;
+            if (Math.abs(dx) > tapSlopPx || Math.abs(dy) > tapSlopPx) {
+                movedBeyondTap = true;
+                touchHandler.removeCallbacks(longPressRunnable);
+            }
+            super.dispatchTouchEvent(ev);
+            return true;
+        }
+
+        if (action == MotionEvent.ACTION_UP) {
+            touchHandler.removeCallbacks(longPressRunnable);
+            super.dispatchTouchEvent(ev);
+            if (longPressFired) {
+                return true;
+            }
+            float dx = ev.getRawX() - downRawX;
+            float dy = ev.getRawY() - downRawY;
+            long duration = SystemClock.uptimeMillis() - downTimeMs;
+            TouchGestureResult result = classifyTouchRelease(
+                    dx, dy, duration, movedBeyondTap, swipeThresholdPx);
+            if (callback == null) {
+                return true;
+            }
+            switch (result) {
+                case SWIPE_LEFT:
+                    callback.onSwipeLeft();
+                    break;
+                case SWIPE_RIGHT:
+                    callback.onSwipeRight();
+                    break;
+                case SWIPE_VERTICAL:
+                    if (expandLevel == ExpandLevel.EXPANDED
+                            && expandedScrollContainer != null
+                            && ((dy < 0 && expandedScrollContainer.canScrollVertically(1))
+                            || (dy > 0 && expandedScrollContainer.canScrollVertically(-1)))) {
+                        // Allow vertical scrolling inside tall expanded panels without collapsing
+                        break;
+                    }
+                    callback.onSwipeDown();
+                    break;
+                case TAP:
+                    handleTapUp();
+                    break;
+                case IGNORED:
+                default:
+                    break;
+            }
+            return true;
+        }
+
+        if (action == MotionEvent.ACTION_CANCEL) {
+            touchHandler.removeCallbacks(longPressRunnable);
+            trackingInteractiveChild = false;
+            movedBeyondTap = false;
+            return super.dispatchTouchEvent(ev);
+        }
+
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void handleTapUp() {
+        if (callback == null) {
+            return;
+        }
+        // In expanded state or when double-tap is unassigned, respond immediately on single tap
+        if (expandLevel == ExpandLevel.EXPANDED || !doubleTapActionEnabled) {
+            touchHandler.removeCallbacks(pendingSingleTapRunnable);
+            lastTapUpMs = 0L;
+            callback.onIslandSingleTap();
+            return;
+        }
+        long now = SystemClock.uptimeMillis();
+        if (now - lastTapUpMs < 240L) {
+            touchHandler.removeCallbacks(pendingSingleTapRunnable);
+            lastTapUpMs = 0L;
+            callback.onIslandDoubleTap();
+        } else {
+            lastTapUpMs = now;
+            touchHandler.removeCallbacks(pendingSingleTapRunnable);
+            touchHandler.postDelayed(pendingSingleTapRunnable, 240L);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        touchHandler.removeCallbacksAndMessages(null);
+        super.onDetachedFromWindow();
+    }
+
+    public ExpandLevel getExpandLevel() {
+        return expandLevel;
+    }
+
+    public IslandMode getCurrentMode() {
+        return currentMode;
+    }
+
+    public void setContextBarVisible(boolean visible) {
+        this.contextBarVisible = visible;
+    }
+
+    public boolean isContextBarVisible() {
+        return contextBarVisible;
+    }
+
+    public void updateShortcuts(List<AppEntry> shortcuts) {
+        shortcutAdapter.submitList(shortcuts);
+    }
+
+    public void applyShapeAndTypography(DynaPrefs prefs) {
+        int bgAlpha = Math.round((prefs.getBgAlphaPct() / 100f) * 255f);
+        int bgColor = Color.argb(bgAlpha, 0, 0, 0);
+        pillBackground.setColor(bgColor);
+        secondaryBgLeft.setColor(bgColor);
+        secondaryBgRight.setColor(bgColor);
+
+        int strokePx = Math.round((prefs.getStrokeWidthTenths() / 10f) * getResources().getDisplayMetrics().density);
+        if (strokePx > 0 || prefs.isBevelEnabled()) {
+            int baseColor = prefs.getStrokeColor();
+            int alphaPct = prefs.isBevelEnabled() ? Math.max(20, prefs.getStrokeAlphaPct()) : prefs.getStrokeAlphaPct();
+            int strokeAlpha = Math.round((alphaPct / 100f) * 255f);
+            int finalStrokeColor = Color.argb(strokeAlpha, Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor));
+            int w = Math.max(1, strokePx);
+            pillBackground.setStroke(w, finalStrokeColor);
+            secondaryBgLeft.setStroke(1, finalStrokeColor);
+            secondaryBgRight.setStroke(1, finalStrokeColor);
+        } else {
+            pillBackground.setStroke(0, Color.TRANSPARENT);
+            secondaryBgLeft.setStroke(0, Color.TRANSPARENT);
+            secondaryBgRight.setStroke(0, Color.TRANSPARENT);
+        }
+
+        // Typography scaling
+        float scale = prefs.getTextSizePct() / 100f;
+        Typeface tf = "mono".equals(prefs.getFontFamily())
+                ? Typeface.MONOSPACE
+                : ("serif".equals(prefs.getFontFamily()) ? Typeface.SERIF : Typeface.SANS_SERIF);
+        int style = "bold".equals(prefs.getTextWeight()) ? Typeface.BOLD : Typeface.NORMAL;
+        musicTitle.setTypeface(tf, style);
+        musicTitle.setTextSize(15f * scale);
+        callTitle.setTypeface(tf, style);
+        callTitle.setTextSize(16f * scale);
+        navInstructionText.setTypeface(tf, style);
+        navInstructionText.setTextSize(15f * scale);
+        genericTitle.setTypeface(tf, style);
+        genericTitle.setTextSize(14f * scale);
+    }
+
+    public void applyPlacementSpacer(CutoutHelper.Placement placement) {
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) compactCutoutSpacer.getLayoutParams();
+        if (placement.cutoutSpacerWidthPx > 0) {
+            lp.width = placement.cutoutSpacerWidthPx;
+            lp.weight = 1f;
+            compactCutoutSpacer.setMinimumWidth(placement.cutoutSpacerWidthPx);
+        } else {
+            lp.width = 0;
+            lp.weight = 1f;
+            compactCutoutSpacer.setMinimumWidth(0);
+        }
+        compactCutoutSpacer.setLayoutParams(lp);
+        if (expandLevel == ExpandLevel.COMPACT) {
+            currentRadiusPx = placement.cornerRadiusPx;
+            pillBackground.setCornerRadius(currentRadiusPx);
+        }
+    }
+
+    private static int buildOverlayFlags(boolean watchOutside) {
+        int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) {
+            flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        }
+        if (watchOutside) {
+            flags |= WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
+        }
+        return flags;
+    }
+
+    public void syncWindowDimensions(
+            boolean expand,
+            WindowManager windowManager,
+            WindowManager.LayoutParams params,
+            CutoutHelper.Placement placement,
+            IslandMode mode,
+            boolean hasSecondaryBubble
+    ) {
+        syncWindowDimensions(expand, windowManager, params, placement, mode, hasSecondaryBubble, true);
+    }
+
+    public void syncWindowDimensions(
+            boolean expand,
+            WindowManager windowManager,
+            WindowManager.LayoutParams params,
+            CutoutHelper.Placement placement,
+            IslandMode mode,
+            boolean hasSecondaryBubble,
+            boolean secondaryOnLeft
+    ) {
+        ExpandLevel targetLevel = expand ? ExpandLevel.EXPANDED : ExpandLevel.COMPACT;
+        boolean levelChanged = (this.expandLevel != targetLevel);
+        this.expandLevel = targetLevel;
+
+        if (expand) {
+            setAlpha(1f);
+            outerWrapper.setPadding(0, 0, 0, 0);
+            int expandedW = placement.expandedWidthPx;
+            int expandedH = Math.min(getExpandedHeightPx(mode), placement.maxExpandedHeightPx);
+            int targetX = placement.xOffsetPx;
+            int targetY = placement.expandedYOffsetPx;
+            float targetRadius = CutoutHelper.dpToPx(getContext(), getExpandedCornerRadiusDp(mode));
+
+            params.flags = buildOverlayFlags(true);
+
+            if (levelChanged) {
+                try {
+                    windowManager.updateViewLayout(this, params);
+                } catch (IllegalArgumentException ignored) {
+                }
+                animatorController.crossFadeContent(compactContainer, expandedScrollContainer, true);
+            }
+            animatorController.animateDimensions(
+                    windowManager,
+                    this,
+                    params,
+                    pillBackground,
+                    expandedW,
+                    expandedH,
+                    targetX,
+                    targetY,
+                    currentRadiusPx,
+                    targetRadius,
+                    true,
+                    null
+            );
+            currentRadiusPx = targetRadius;
+        } else {
+            contextBarVisible = false;
+            outerWrapper.setPadding(0, 0, 0, placement.touchBottomPadPx);
+            int baseW = (mode == IslandMode.IDLE)
+                    ? placement.compactWidthPx
+                    : placement.compactActiveWidthPx;
+            int baseX = (mode == IslandMode.IDLE)
+                    ? placement.xOffsetPx
+                    : placement.compactActiveXOffsetPx;
+            int extraSecondary = hasSecondaryBubble ? CutoutHelper.dpToPx(getContext(), 38) : 0;
+            int compactW = baseW + extraSecondary;
+            int targetX = extraSecondary == 0
+                    ? baseX
+                    : (secondaryOnLeft ? baseX - (extraSecondary / 2) : baseX + (extraSecondary / 2));
+            int compactH = placement.compactHeightPx + placement.touchBottomPadPx;
+            int targetY = placement.yOffsetPx;
+
+            params.flags = buildOverlayFlags(false);
+
+            if (mode == IslandMode.IDLE && hideWhenEmptyEnabled) {
+                setAlpha(0.01f);
+            } else {
+                setAlpha(1f);
+            }
+
+            if (levelChanged) {
+                try {
+                    windowManager.updateViewLayout(this, params);
+                } catch (IllegalArgumentException ignored) {
+                }
+                animatorController.crossFadeContent(expandedScrollContainer, compactContainer, false);
+            }
+            animatorController.animateDimensions(
+                    windowManager,
+                    this,
+                    params,
+                    pillBackground,
+                    compactW,
+                    compactH,
+                    targetX,
+                    targetY,
+                    currentRadiusPx,
+                    placement.cornerRadiusPx,
+                    levelChanged,
+                    null
+            );
+            currentRadiusPx = placement.cornerRadiusPx;
+        }
+    }
+
+    private int getExpandedCornerRadiusDp(IslandMode mode) {
+        if (mode == IslandMode.TIMER
+                || mode == IslandMode.STOPWATCH
+                || mode == IslandMode.CHARGING
+                || mode == IslandMode.CHARGING_COMPLETE
+                || mode == IslandMode.LOW_BATTERY
+                || mode == IslandMode.CALL) {
+            return 34;
+        }
+        return 38;
+    }
+
+    public int getExpandedHeightPx(IslandMode mode) {
+        int extra = contextBarVisible ? 30 : 0;
+        int dp;
+        switch (mode) {
+            case MUSIC:
+                dp = 166;
+                break;
+            case NAVIGATION:
+                dp = 122;
+                break;
+            case TIMER:
+            case STOPWATCH:
+            case TIMER_DONE:
+            case CHARGING:
+            case CHARGING_COMPLETE:
+            case LOW_BATTERY:
+                dp = 88;
+                break;
+            case CALL:
+                dp = 92;
+                break;
+            case VOLUME:
+                dp = streamsDrawerOpen ? 292 : 142;
+                break;
+            case SHORTCUTS:
+            case IDLE:
+                dp = 104;
+                break;
+            case NOTIFICATION:
+            case LIVE_ACTIVITY:
+            case CONNECTIVITY:
+            case SYSTEM_ALERT:
+            default:
+                dp = 124;
+                break;
+        }
+        return CutoutHelper.dpToPx(getContext(), dp + extra);
+    }
+
+    public void render(
+            IslandData data,
+            IslandMode mode,
+            IslandMode secondaryMode,
+            List<IslandMode> availableModes,
+            DynaPrefs prefs,
+            boolean screenOn
+    ) {
+        boolean modeChanged = (this.currentMode != mode);
+        this.currentMode = mode;
+        this.currentSecondaryMode = secondaryMode;
+        this.sysAlertIsFlashlight = false;
+        this.hideWhenEmptyEnabled = prefs.isHideWhenEmpty();
+        this.doubleTapActionEnabled = prefs.getGestureAction(
+                DynaPrefs.KEY_GESTURE_DOUBLE_TAP, GestureAction.NONE) != GestureAction.NONE;
+
+        applyShapeAndTypography(prefs);
+
+        // Hide when empty (keep 0.01f alpha in compact IDLE so gestures still respond!)
+        if (mode == IslandMode.IDLE && expandLevel == ExpandLevel.COMPACT && prefs.isHideWhenEmpty()) {
+            setAlpha(0.01f);
+        } else {
+            setAlpha(1f);
+        }
+
+        // Secondary circular bubble (only when compact + enabled + secondary activity exists)
+        renderSecondaryPill(data, secondaryMode, prefs);
+
+        resetCompactSlots();
+        hideAllExpandedPanels();
+
+        if (contextBarVisible || availableModes.size() > 1) {
+            expandedContextBar.setVisibility(VISIBLE);
+            int idx = availableModes.indexOf(mode);
+            if (availableModes.size() > 1 && idx >= 0) {
+                txtActivityIndicator.setText(String.format(
+                        Locale.US, "%d/%d • Swipe to switch", idx + 1, availableModes.size()));
+            } else {
+                txtActivityIndicator.setText("Quick Actions");
+            }
+        } else {
+            expandedContextBar.setVisibility(GONE);
+        }
+
+        switch (mode) {
+            case CALL:
+                renderCall(data, screenOn);
+                break;
+            case MUSIC:
+                renderMusic(data, prefs, screenOn);
+                break;
+            case NAVIGATION:
+                renderNavigation(data);
+                break;
+            case TIMER:
+            case STOPWATCH:
+            case TIMER_DONE:
+                renderTimer(data, mode, prefs);
+                break;
+            case CHARGING:
+            case CHARGING_COMPLETE:
+            case LOW_BATTERY:
+                renderBattery(data, mode, screenOn);
+                break;
+            case VOLUME:
+                renderVolume(data);
+                break;
+            case CONNECTIVITY:
+                renderConnectivity(data);
+                break;
+            case SYSTEM_ALERT:
+                renderSystemAlert(data);
+                break;
+            case LIVE_ACTIVITY:
+                renderLiveActivity(data, prefs);
+                break;
+            case NOTIFICATION:
+                renderNotification(data, prefs);
+                break;
+            case SHORTCUTS:
+                renderShortcutsMode();
+                break;
+            case IDLE:
+            default:
+                renderIdle(data, prefs);
+                break;
+        }
+
+        if (modeChanged && expandLevel == ExpandLevel.EXPANDED) {
+            animatorController.playSubtleSwitchTransition(expandedScrollContainer);
+        }
+    }
+
+    private void renderSecondaryPill(IslandData data, IslandMode secondaryMode, DynaPrefs prefs) {
+        secondaryPillLeft.setVisibility(GONE);
+        secondaryPillRight.setVisibility(GONE);
+        if (expandLevel == ExpandLevel.EXPANDED
+                || !prefs.isSecondaryPillEnabled()
+                || secondaryMode == null) {
+            return;
+        }
+        boolean onLeft = "left".equals(prefs.getSecondarySide());
+        View container = onLeft ? secondaryPillLeft : secondaryPillRight;
+        ImageView icon = onLeft ? secondaryLeftIcon : secondaryRightIcon;
+        container.setVisibility(VISIBLE);
+        icon.clearColorFilter();
+
+        if (secondaryMode == IslandMode.MUSIC && data.mediaAlbumArt != null && !data.mediaAlbumArt.isRecycled()) {
+            icon.setImageBitmap(data.mediaAlbumArt);
+        } else if (secondaryMode == IslandMode.MUSIC) {
+            icon.setImageResource(R.drawable.ic_music_note);
+            icon.setColorFilter(Color.WHITE);
+        } else if (secondaryMode == IslandMode.CALL) {
+            icon.setImageResource(R.drawable.ic_call);
+            icon.setColorFilter(Color.parseColor("#30D158"));
+        } else if (secondaryMode == IslandMode.TIMER || secondaryMode == IslandMode.STOPWATCH) {
+            icon.setImageResource(R.drawable.ic_timer);
+            icon.setColorFilter(Color.parseColor("#FF9F0A"));
+        } else if (secondaryMode == IslandMode.CHARGING || secondaryMode == IslandMode.CHARGING_COMPLETE) {
+            icon.setImageResource(R.drawable.ic_bolt);
+            icon.setColorFilter(Color.parseColor("#30D158"));
+        } else if (secondaryMode == IslandMode.NAVIGATION) {
+            icon.setImageResource(R.drawable.ic_nav_straight);
+            icon.setColorFilter(Color.WHITE);
+        } else {
+            icon.setImageResource(R.drawable.ic_notifications);
+            icon.setColorFilter(Color.WHITE);
+        }
+    }
+
+    public void updateMediaProgressOnly(long positionMs, long durationMs) {
+        if (currentMode != IslandMode.MUSIC || userSeekingMusic) return;
+        boundMediaDurationMs = durationMs;
+        updateMusicTimestamps(positionMs, durationMs);
+        if (durationMs > 0) {
+            int p = (int) Math.min(1000L, Math.max(0L, (positionMs * 1000L) / durationMs));
+            musicSeekBar.setProgress(p);
+        }
+    }
+
+    private void resetCompactSlots() {
+        compactLeftWrapper.setVisibility(GONE);
+        compactProgressRing.setVisibility(GONE);
+        compactLeftImage.setVisibility(GONE);
+        compactLeftImage.clearColorFilter();
+        compactLeftText.setVisibility(GONE);
+        compactRightText.setVisibility(GONE);
+        compactRightText.setMaxWidth(CutoutHelper.dpToPx(getContext(), 44));
+        compactRightIcon.setVisibility(GONE);
+        compactRightIcon.clearColorFilter();
+        compactWaveformContainer.setVisibility(GONE);
+        animatorController.stopPulseAnimation(compactLeftImage);
+    }
+
+    private void hideAllExpandedPanels() {
+        panelMusic.setVisibility(GONE);
+        panelCall.setVisibility(GONE);
+        panelNavigation.setVisibility(GONE);
+        panelTimer.setVisibility(GONE);
+        panelCharging.setVisibility(GONE);
+        panelVolume.setVisibility(GONE);
+        panelGenericInfo.setVisibility(GONE);
+        panelShortcuts.setVisibility(GONE);
+        genericLiveProgress.setVisibility(GONE);
+        genericActionRow.setVisibility(GONE);
+    }
+
+    private void renderIdle(IslandData data, DynaPrefs prefs) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        if (prefs.isShortcutsEnabled() && shortcutAdapter.getItemCount() > 0) {
+            panelShortcuts.setVisibility(VISIBLE);
+        } else {
+            panelCharging.setVisibility(VISIBLE);
+            chargingStatusLabel.setText("DynaPulse");
+            chargingDetailLabel.setText("Battery " + data.batteryPercent + "% • Tap outside to close");
+            chargingPercentText.setText(data.batteryPercent + "%");
+            chargingPercentText.setTextColor(Color.WHITE);
+            chargingIcon.setImageResource(R.drawable.ic_battery_full);
+            chargingIcon.setColorFilter(ContextCompat.getColor(getContext(), R.color.dyna_emerald));
+        }
+    }
+
+    private void renderShortcutsMode() {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        compactLeftImage.setImageResource(R.drawable.ic_apps);
+        compactLeftImage.setColorFilter(Color.WHITE);
+        panelShortcuts.setVisibility(VISIBLE);
+    }
+
+    private void renderCall(IslandData data, boolean screenOn) {
+        IslandNotificationData call = data.activeCall;
+        boundCall = call;
+        if (call == null) return;
+        int green = Color.parseColor("#30D158");
+        long elapsedMs = Math.max(0L, System.currentTimeMillis() - call.callStartWhenMs);
+        String durText = call.isIncomingCall ? "Incoming" : TimerStopwatchManager.formatDuration(elapsedMs);
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        compactLeftImage.setImageResource(R.drawable.ic_call);
+        compactLeftImage.setColorFilter(green);
+        compactLeftText.setVisibility(VISIBLE);
+        compactLeftText.setText(durText);
+        compactLeftText.setTextColor(green);
+
+        compactWaveformContainer.setVisibility(VISIBLE);
+        if (screenOn) {
+            animatorController.startWaveformAnimation(compactWaveformBars);
+        } else {
+            animatorController.stopWaveformAnimation(compactWaveformBars);
+        }
+
+        panelCall.setVisibility(VISIBLE);
+        if (call.largeIcon != null && !call.largeIcon.isRecycled()) {
+            callAvatar.setImageBitmap(call.largeIcon);
+            callAvatar.setPadding(0, 0, 0, 0);
+            callAvatar.clearColorFilter();
+        } else {
+            callAvatar.setImageResource(R.drawable.ic_call);
+            callAvatar.setColorFilter(green);
+            int pad = CutoutHelper.dpToPx(getContext(), 10);
+            callAvatar.setPadding(pad, pad, pad, pad);
+        }
+        callSubtitle.setText(call.appName + " • " + durText);
+        callTitle.setText(call.title);
+        btnCallDecline.setVisibility(call.secondaryActionIntent != null || call.contentIntent != null ? VISIBLE : GONE);
+        btnCallAnswer.setVisibility(VISIBLE);
+    }
+
+    private void renderMusic(IslandData data, DynaPrefs prefs, boolean screenOn) {
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        if (data.mediaAlbumArt != null && !data.mediaAlbumArt.isRecycled()) {
+            compactLeftImage.setImageBitmap(data.mediaAlbumArt);
+            musicAlbumArt.setImageBitmap(data.mediaAlbumArt);
+            musicAlbumArt.setPadding(0, 0, 0, 0);
+        } else {
+            compactLeftImage.setImageResource(R.drawable.ic_music_note);
+            compactLeftImage.setColorFilter(Color.WHITE);
+            musicAlbumArt.setImageResource(R.drawable.ic_music_note);
+            musicAlbumArt.setColorFilter(Color.WHITE);
+            int p = CutoutHelper.dpToPx(getContext(), 12);
+            musicAlbumArt.setPadding(p, p, p, p);
+        }
+
+        if (prefs.isMusicWaveformEnabled()) {
+            compactWaveformContainer.setVisibility(VISIBLE);
+            if (data.isMediaPlaying && screenOn) {
+                animatorController.startWaveformAnimation(compactWaveformBars);
+            } else {
+                animatorController.stopWaveformAnimation(compactWaveformBars);
+            }
+        } else {
+            animatorController.stopWaveformAnimation(compactWaveformBars);
+        }
+
+        panelMusic.setVisibility(VISIBLE);
+        if (!TextUtils.equals(lastMediaTitle, data.mediaTitle)) {
+            lastMediaTitle = data.mediaTitle;
+            if (expandLevel == ExpandLevel.EXPANDED) {
+                animatorController.playSubtleSwitchTransition(panelMusic);
+            }
+        }
+        musicTitle.setText(!TextUtils.isEmpty(data.mediaTitle) ? data.mediaTitle : "Music");
+        musicArtist.setText(!TextUtils.isEmpty(data.mediaArtist) ? data.mediaArtist : "Media Session");
+        boundMediaDurationMs = data.mediaDurationMs;
+
+        if (!userSeekingMusic) {
+            updateMusicTimestamps(data.mediaPositionMs, data.mediaDurationMs);
+            if (data.mediaDurationMs > 0) {
+                int p = (int) Math.min(1000L, Math.max(0L, (data.mediaPositionMs * 1000L) / data.mediaDurationMs));
+                musicSeekBar.setProgress(p);
+                musicSeekBar.setEnabled(data.canSeek);
+            } else {
+                musicSeekBar.setProgress(0);
+                musicSeekBar.setEnabled(false);
+            }
+        }
+
+        btnMusicPlayPause.setImageResource(data.isMediaPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
+        btnMusicPrev.setEnabled(data.canSkipPrev);
+        btnMusicPrev.setAlpha(data.canSkipPrev ? 1f : 0.35f);
+        btnMusicNext.setEnabled(data.canSkipNext);
+        btnMusicNext.setAlpha(data.canSkipNext ? 1f : 0.35f);
+
+        for (View bar : expandedWaveformBars) {
+            bar.setAlpha(data.isMediaPlaying ? 1f : 0.4f);
+        }
+    }
+
+    private void updateMusicTimestamps(long positionMs, long durationMs) {
+        musicElapsed.setText(TimerStopwatchManager.formatDuration(positionMs));
+        if (durationMs > 0) {
+            long rem = Math.max(0L, durationMs - positionMs);
+            musicRemaining.setText("-" + TimerStopwatchManager.formatDuration(rem));
+        } else {
+            musicRemaining.setText("--:--");
+        }
+    }
+
+    private void renderNavigation(IslandData data) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        IslandNotificationData nav = data.activeNavigation;
+        if (nav == null) return;
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        if (nav.appIcon != null && !nav.appIcon.isRecycled()) {
+            compactLeftImage.setImageBitmap(nav.appIcon);
+        } else {
+            compactLeftImage.setImageResource(R.drawable.ic_nav_straight);
+            compactLeftImage.setColorFilter(Color.WHITE);
+        }
+        String eta = !TextUtils.isEmpty(nav.navEta) ? nav.navEta : nav.navDistance;
+        if (!TextUtils.isEmpty(eta)) {
+            compactRightText.setVisibility(VISIBLE);
+            compactRightText.setText(eta);
+            compactRightText.setTextColor(Color.WHITE);
+        }
+
+        panelNavigation.setVisibility(VISIBLE);
+        int arrowRes = R.drawable.ic_nav_straight;
+        if (nav.navDirection == IslandNotificationData.NavDirection.LEFT) {
+            arrowRes = R.drawable.ic_nav_left;
+        } else if (nav.navDirection == IslandNotificationData.NavDirection.RIGHT) {
+            arrowRes = R.drawable.ic_nav_right;
+        } else if (nav.navDirection == IslandNotificationData.NavDirection.UTURN) {
+            arrowRes = R.drawable.ic_nav_uturn;
+        }
+        navArrowIcon.setImageResource(arrowRes);
+        navDistanceText.setText(!TextUtils.isEmpty(nav.navDistance) ? "In " + nav.navDistance : nav.appName);
+        navInstructionText.setText(!TextUtils.isEmpty(nav.title) ? nav.title : nav.text);
+        if (nav.appIcon != null && !nav.appIcon.isRecycled()) {
+            navAppIcon.setImageBitmap(nav.appIcon);
+        } else {
+            navAppIcon.setImageResource(R.drawable.ic_nav_straight);
+        }
+        navEtaText.setText(!TextUtils.isEmpty(nav.navEta) ? nav.navEta : nav.text);
+    }
+
+    private void renderTimer(IslandData data, IslandMode mode, DynaPrefs prefs) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        boolean done = (mode == IslandMode.TIMER_DONE);
+        boolean isStopwatch = (mode == IslandMode.STOPWATCH);
+        this.currentIsStopwatch = isStopwatch;
+
+        int amber = Color.parseColor(done ? "#FF453A" : "#FF9F0A");
+        String formatted = done
+                ? "0:00"
+                : TimerStopwatchManager.formatDuration(isStopwatch ? data.stopwatchElapsedMs : data.timerRemainingMs);
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        if (prefs.isProgressRingEnabled() && !done) {
+            compactProgressRing.setVisibility(VISIBLE);
+        }
+        compactLeftImage.setVisibility(VISIBLE);
+        compactLeftImage.setImageResource(isStopwatch ? R.drawable.ic_stopwatch : R.drawable.ic_timer);
+        compactLeftImage.setColorFilter(amber);
+
+        compactRightText.setVisibility(VISIBLE);
+        compactRightText.setText(formatted);
+        compactRightText.setTextColor(amber);
+
+        panelTimer.setVisibility(VISIBLE);
+        boolean running = isStopwatch ? data.stopwatchRunning : data.timerRunning;
+        btnTimerCircleToggle.setVisibility(done ? GONE : VISIBLE);
+        btnTimerCircleToggle.setImageResource(running ? R.drawable.ic_pause : R.drawable.ic_play);
+        timerLabelText.setText(done ? "Time's Up" : (isStopwatch ? "Stopwatch" : data.focusedTimerLabel));
+        timerLabelText.setTextColor(amber);
+        timerCountdownText.setText(formatted);
+        timerCountdownText.setTextColor(amber);
+    }
+
+    private void renderBattery(IslandData data, IslandMode mode, boolean screenOn) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        boolean isLow = (mode == IslandMode.LOW_BATTERY);
+        boolean isComplete = (mode == IslandMode.CHARGING_COMPLETE);
+        boolean stopped = data.transientChargingStoppedActive && !data.isCharging;
+        int color = Color.parseColor(isLow ? "#FF453A" : (stopped ? "#AEAEB2" : "#30D158"));
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        compactLeftImage.setImageResource(isComplete || isLow || stopped ? R.drawable.ic_battery_full : R.drawable.ic_bolt);
+        compactLeftImage.setColorFilter(color);
+        if (screenOn && !isComplete && !isLow && !stopped) {
+            animatorController.startPulseAnimation(compactLeftImage);
+        }
+
+        compactLeftText.setVisibility(VISIBLE);
+        compactLeftText.setText(isLow ? "Low Battery" : (stopped ? "Unplugged" : (isComplete ? "Charged" : "Charging")));
+        compactLeftText.setTextColor(Color.WHITE);
+
+        compactRightText.setVisibility(VISIBLE);
+        compactRightText.setText(data.batteryPercent + "%");
+        compactRightText.setTextColor(color);
+
+        panelCharging.setVisibility(VISIBLE);
+        chargingStatusLabel.setText(isLow
+                ? "Low Battery"
+                : (stopped ? "Charging Stopped" : (isComplete ? "Fully Charged" : "Charging")));
+        String detail = isLow
+                ? "Connect charger soon"
+                : (stopped ? "Power cable disconnected"
+                : data.chargingSourceLabel + (data.batteryTempCelsius > 0f
+                ? String.format(Locale.US, " • %.1f°C", data.batteryTempCelsius)
+                : ""));
+        chargingDetailLabel.setText(detail);
+        chargingPercentText.setText(data.batteryPercent + "%");
+        chargingPercentText.setTextColor(color);
+        chargingIcon.setImageResource(isComplete || isLow || stopped ? R.drawable.ic_battery_full : R.drawable.ic_bolt);
+        chargingIcon.setColorFilter(color);
+    }
+
+    private void renderVolume(IslandData data) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        this.boundVolumeStream = data.volumeStreamType;
+        int iconRes = data.volumeMuted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up;
+        int tint = data.volumeMuted ? Color.parseColor("#FF453A") : Color.WHITE;
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        compactLeftImage.setImageResource(iconRes);
+        compactLeftImage.setColorFilter(tint);
+        compactRightText.setVisibility(VISIBLE);
+        compactRightText.setText(data.volumeMuted ? "Muted" : data.volumePercent + "%");
+        compactRightText.setTextColor(tint);
+
+        panelVolume.setVisibility(VISIBLE);
+        btnVolumeMuteToggle.setImageResource(iconRes);
+        btnVolumeMuteToggle.setColorFilter(tint);
+        volumeStreamLabel.setText(VolumeBroadcastReceiver.getStreamLabel(data.volumeStreamType));
+        volumeOutputDevice.setText(data.audioOutputName);
+        if (!userSeekingVolume) {
+            volumeSeekBar.setProgress(data.volumePercent);
+            volumePercentText.setText(data.volumePercent + "%");
+        }
+        chipVolMute.setText(data.volumeMuted ? "Unmute" : "Mute");
+        chipVolVibrate.setText(data.ringerMode == AudioManager.RINGER_MODE_VIBRATE ? "Normal" : "Vibrate");
+
+        // Sync multi-stream drawer values
+        streamsDrawerOpen = data.volumeStreamsDrawerOpen;
+        volumeStreamsDrawer.setVisibility(streamsDrawerOpen ? VISIBLE : GONE);
+        btnVolumeExpandStreams.setText(streamsDrawerOpen ? "⌃" : "⌄");
+        if (streamsDrawerOpen) {
+            syncMiniStream(seekStreamMedia, txtStreamMediaVal, AudioManager.STREAM_MUSIC, "MEDIA");
+            syncMiniStream(seekStreamRing, txtStreamRingVal, AudioManager.STREAM_RING, "RING");
+            syncMiniStream(seekStreamNotif, txtStreamNotifVal, AudioManager.STREAM_NOTIFICATION, "NOTIF");
+            syncMiniStream(seekStreamAlarm, txtStreamAlarmVal, AudioManager.STREAM_ALARM, "ALARM");
+            txtVolumeRingerMode.setText("MODE: " + VolumeBroadcastReceiver.getRingerModeShortLabel(data.ringerMode));
+        }
+    }
+
+    private void syncMiniStream(SeekBar bar, TextView label, int streamType, String prefix) {
+        int cur = VolumeBroadcastReceiver.getStreamVolume(getContext(), streamType);
+        int max = VolumeBroadcastReceiver.getStreamMaxVolume(getContext(), streamType);
+        bar.setMax(max);
+        bar.setProgress(cur);
+        label.setText(prefix + "  " + cur + "/" + max);
+    }
+
+    private void renderConnectivity(IslandData data) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        int iconRes = data.connectivityIsBluetooth ? R.drawable.ic_bluetooth : R.drawable.ic_wifi;
+        int tint = Color.parseColor("#64D2FF");
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        compactLeftImage.setImageResource(iconRes);
+        compactLeftImage.setColorFilter(tint);
+        compactRightText.setVisibility(VISIBLE);
+        compactRightText.setText(data.connectivityBadge);
+        compactRightText.setTextColor(Color.WHITE);
+
+        panelGenericInfo.setVisibility(VISIBLE);
+        genericLeftIcon.setImageResource(iconRes);
+        genericLeftIcon.setColorFilter(tint);
+        genericSubLabel.setText(data.connectivityBadge);
+        genericTitle.setText(data.connectivityTitle);
+        genericBody.setText(data.connectivityDetail);
+    }
+
+    private void renderSystemAlert(IslandData data) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        int tint = Color.parseColor(data.systemAlertStateOn ? "#FF9F0A" : "#AEAEB2");
+        int iconRes = R.drawable.ic_bolt;
+        if (data.systemAlertType == AlertType.AIRPLANE_MODE || data.systemAlertType == AlertType.ROTATION) {
+            iconRes = R.drawable.ic_nav_straight;
+        } else if (data.systemAlertType == AlertType.DND) {
+            iconRes = R.drawable.ic_volume_off;
+        } else if (data.systemAlertType == AlertType.APP_CHANGE) {
+            iconRes = R.drawable.ic_apps;
+        }
+        sysAlertIsFlashlight = (data.systemAlertType == AlertType.FLASHLIGHT);
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        compactLeftImage.setImageResource(iconRes);
+        compactLeftImage.setColorFilter(tint);
+
+        compactRightText.setVisibility(VISIBLE);
+        compactRightText.setText(data.systemAlertBadge);
+        compactRightText.setTextColor(Color.WHITE);
+
+        panelGenericInfo.setVisibility(VISIBLE);
+        genericLeftIcon.setImageResource(iconRes);
+        genericLeftIcon.setColorFilter(tint);
+        genericSubLabel.setText(data.systemAlertBadge);
+        genericTitle.setText(data.systemAlertTitle);
+        genericBody.setText(data.systemAlertDetail);
+        if (sysAlertIsFlashlight) {
+            genericActionRow.setVisibility(VISIBLE);
+            btnGenericDismiss.setVisibility(GONE);
+            btnGenericOpen.setVisibility(VISIBLE);
+            btnGenericOpen.setText(data.systemAlertStateOn ? "Turn Off" : "Turn On");
+        }
+    }
+
+    private void renderLiveActivity(IslandData data, DynaPrefs prefs) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        IslandNotificationData live = data.activeLiveActivity;
+        boundNotif = live;
+        if (live == null) return;
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        if (prefs.isProgressRingEnabled() && (live.progressMax > 0 || live.progressIndeterminate)) {
+            compactProgressRing.setVisibility(VISIBLE);
+        }
+        compactLeftImage.setVisibility(VISIBLE);
+        if (live.appIcon != null && !live.appIcon.isRecycled()) {
+            compactLeftImage.setImageBitmap(live.appIcon);
+        } else {
+            compactLeftImage.setImageResource(R.drawable.ic_notifications);
+        }
+        String rightLabel = live.progressMax > 0
+                ? Math.round((live.progress * 100f) / live.progressMax) + "%"
+                : live.liveBadge;
+        compactRightText.setVisibility(VISIBLE);
+        compactRightText.setText(rightLabel);
+        compactRightText.setTextColor(Color.WHITE);
+
+        panelGenericInfo.setVisibility(VISIBLE);
+        if (live.appIcon != null && !live.appIcon.isRecycled()) {
+            genericLeftIcon.setImageBitmap(live.appIcon);
+            genericLeftIcon.setPadding(0, 0, 0, 0);
+            genericLeftIcon.clearColorFilter();
+        } else {
+            genericLeftIcon.setImageResource(R.drawable.ic_notifications);
+        }
+        genericSubLabel.setText(live.appName + " • " + live.liveBadge);
+        genericTitle.setText(live.title);
+        genericBody.setText(live.text);
+        if (live.progressMax > 0 || live.progressIndeterminate) {
+            genericLiveProgress.setVisibility(VISIBLE);
+            genericLiveProgress.setIndeterminate(live.progressIndeterminate);
+            if (live.progressMax > 0) {
+                genericLiveProgress.setMax(live.progressMax);
+                genericLiveProgress.setProgress(live.progress);
+            }
+        }
+        genericActionRow.setVisibility(live.contentIntent != null ? VISIBLE : GONE);
+        btnGenericDismiss.setVisibility(GONE);
+        btnGenericOpen.setVisibility(live.contentIntent != null ? VISIBLE : GONE);
+        btnGenericOpen.setText(R.string.island_open_app);
+    }
+
+    private void renderNotification(IslandData data, DynaPrefs prefs) {
+        animatorController.stopWaveformAnimation(compactWaveformBars);
+        IslandNotificationData notif = data.getCurrentNotification();
+        boundNotif = notif;
+        if (notif == null) return;
+
+        compactLeftWrapper.setVisibility(VISIBLE);
+        compactLeftImage.setVisibility(VISIBLE);
+        if (notif.appIcon != null && !notif.appIcon.isRecycled()) {
+            compactLeftImage.setImageBitmap(notif.appIcon);
+            genericLeftIcon.setImageBitmap(notif.appIcon);
+            genericLeftIcon.setPadding(0, 0, 0, 0);
+            genericLeftIcon.clearColorFilter();
+        } else {
+            compactLeftImage.setImageResource(R.drawable.ic_notifications);
+            compactLeftImage.setColorFilter(Color.WHITE);
+            genericLeftIcon.setImageResource(R.drawable.ic_notifications);
+            genericLeftIcon.setColorFilter(Color.WHITE);
+        }
+
+        compactRightText.setVisibility(VISIBLE);
+        compactRightText.setText(notif.appName);
+        compactRightText.setMaxWidth(CutoutHelper.dpToPx(getContext(), 34));
+        compactRightText.setEllipsize(TextUtils.TruncateAt.END);
+        compactRightText.setTextColor(Color.WHITE);
+
+        panelGenericInfo.setVisibility(VISIBLE);
+        String countSuffix = data.notificationQueue.size() > 1
+                ? " (" + (data.notificationIndex + 1) + "/" + data.notificationQueue.size() + ")"
+                : "";
+        genericSubLabel.setText(notif.appName + countSuffix);
+
+        if (notif.isSensitive && prefs.isHideSensitiveOnLockEnabled()) {
+            genericTitle.setText("New Notification");
+            genericBody.setText(R.string.island_sensitive_hidden);
+        } else if (!prefs.isNotifPreviewEnabled()) {
+            genericTitle.setText(notif.appName);
+            genericBody.setText(R.string.island_preview_disabled);
+        } else {
+            genericTitle.setText(notif.title);
+            genericBody.setText(!TextUtils.isEmpty(notif.text) ? notif.text : "Tap Open to view");
+        }
+        genericActionRow.setVisibility(VISIBLE);
+        btnGenericDismiss.setVisibility(VISIBLE);
+        btnGenericOpen.setVisibility(notif.contentIntent != null ? VISIBLE : GONE);
+        btnGenericOpen.setText(R.string.island_open_app);
+    }
+
+    public void flashAlertBorder(int alertColorRes) {
+        animatorController.playAlertBorderFlash(
+                pillBackground,
+                alertStrokePx,
+                ContextCompat.getColor(getContext(), alertColorRes)
+        );
+    }
+}

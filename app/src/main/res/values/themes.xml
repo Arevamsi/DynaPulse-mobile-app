@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DynaPulse" parent="Theme.DynaPulse.Dark" />
+
+    <style name="Theme.DynaPulse.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/dyna_accent_dark</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">@color/dyna_emerald</item>
+        <item name="colorSurface">@color/light_surface</item>
+        <item name="colorOnSurface">@color/light_text_primary</item>
+        <item name="android:windowBackground">@color/light_bg</item>
+        <item name="android:statusBarColor">@color/light_bg</item>
+        <item name="android:navigationBarColor">@color/light_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="dynaBg">@color/light_bg</item>
+        <item name="dynaSurface">@color/light_surface</item>
+        <item name="dynaSurfaceVariant">@color/light_surface_variant</item>
+        <item name="dynaOutline">@color/light_outline</item>
+        <item name="dynaTextPrimary">@color/light_text_primary</item>
+        <item name="dynaTextSecondary">@color/light_text_secondary</item>
+    </style>
+
+    <style name="Theme.DynaPulse.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/dyna_accent</item>
+        <item name="colorOnPrimary">#04131F</item>
+        <item name="colorSecondary">@color/dyna_emerald</item>
+        <item name="colorSurface">@color/dark_surface</item>
+        <item name="colorOnSurface">@color/dark_text_primary</item>
+        <item name="android:windowBackground">@color/dark_bg</item>
+        <item name="android:statusBarColor">@color/dark_bg</item>
+        <item name="android:navigationBarColor">@color/dark_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="dynaBg">@color/dark_bg</item>
+        <item name="dynaSurface">@color/dark_surface</item>
+        <item name="dynaSurfaceVariant">@color/dark_surface_variant</item>
+        <item name="dynaOutline">@color/dark_outline</item>
+        <item name="dynaTextPrimary">@color/dark_text_primary</item>
+        <item name="dynaTextSecondary">@color/dark_text_secondary</item>
+    </style>
+
+    <style name="Theme.DynaPulse.Amoled" parent="Theme.DynaPulse.Dark">
+        <item name="colorSurface">@color/amoled_surface</item>
+        <item name="android:windowBackground">@color/amoled_bg</item>
+        <item name="android:statusBarColor">@color/amoled_bg</item>
+        <item name="android:navigationBarColor">@color/amoled_bg</item>
+        <item name="dynaBg">@color/amoled_bg</item>
+        <item name="dynaSurface">@color/amoled_surface</item>
+        <item name="dynaSurfaceVariant">@color/amoled_surface_variant</item>
+        <item name="dynaOutline">@color/amoled_outline</item>
+    </style>
+
+    <style name="Theme.DynaPulse.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/amoled_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.DynaPulse.Dark</item>
+    </style>
+</resources>
