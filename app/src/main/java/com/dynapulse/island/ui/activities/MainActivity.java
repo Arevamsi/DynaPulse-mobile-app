@@ -181,7 +181,7 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         switchMaster.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (updatingUiProgrammatically) return;
             if (isChecked) {
-                if (!PermissionManager.canDrawOverlays(this)) {
+                if (!PermissionManager.hasEssentialOverlayPermission(this)) {
                     revertSwitch(false);
                     Toast.makeText(this, "Grant Display Over Other Apps first.", Toast.LENGTH_SHORT).show();
                     startActivity(new Intent(this, PermissionsActivity.class));
@@ -618,7 +618,7 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             Toast.makeText(this, "Dynamic Island stopped: " + err, Toast.LENGTH_LONG).show();
             DynamicIslandService.clearLastStartupError();
         }
-        if (prefs.isIslandEnabled() && PermissionManager.canDrawOverlays(this) && !DynamicIslandService.isRunning()) {
+        if (prefs.isIslandEnabled() && PermissionManager.hasEssentialOverlayPermission(this) && !DynamicIslandService.isRunning()) {
             boolean ok = DynamicIslandService.startSafely(this);
             if (!ok) {
                 prefs.setIslandEnabled(false);
@@ -642,14 +642,15 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     }
 
     private void refreshStatusUi() {
-        boolean active = prefs.isIslandEnabled() && PermissionManager.canDrawOverlays(this);
+        boolean active = prefs.isIslandEnabled() && PermissionManager.hasEssentialOverlayPermission(this);
         revertSwitch(active);
         txtStatusTitle.setText(active ? "Active" : "Paused");
 
         List<String> missing = new ArrayList<>();
-        if (!PermissionManager.canDrawOverlays(this)) missing.add("Display Over Other Apps");
+        if (!PermissionManager.hasEssentialOverlayPermission(this)) missing.add("Display Over Other Apps");
         if (!PermissionManager.isNotificationListenerEnabled(this)) missing.add("Notification & Media Access");
         if (!PermissionManager.hasPostNotificationsPermission(this)) missing.add("Post Notifications");
+        if (!PermissionManager.isAccessibilityOverlayEnabled(this)) missing.add("Full Camera Touch (Accessibility)");
 
         if (missing.isEmpty()) {
             cardPermissionBanner.setVisibility(View.GONE);

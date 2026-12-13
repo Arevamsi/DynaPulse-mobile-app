@@ -14,6 +14,7 @@ import android.text.TextUtils;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
+import com.dynapulse.island.service.DynaAccessibilityOverlayService;
 import com.dynapulse.island.service.DynaNotificationListenerService;
 
 import java.util.Set;
@@ -62,7 +63,28 @@ public final class PermissionManager {
     }
 
     public static boolean hasEssentialOverlayPermission(Context context) {
-        return canDrawOverlays(context);
+        return canDrawOverlays(context) || isAccessibilityOverlayEnabled(context);
+    }
+
+    public static boolean isAccessibilityOverlayEnabled(Context context) {
+        if (DynaAccessibilityOverlayService.isConnected()) {
+            return true;
+        }
+        String enabledServices = Settings.Secure.getString(
+                context.getContentResolver(),
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        );
+        if (TextUtils.isEmpty(enabledServices)) {
+            return false;
+        }
+        ComponentName target = new ComponentName(context, DynaAccessibilityOverlayService.class);
+        return enabledServices.contains(target.flattenToString());
+    }
+
+    public static Intent getAccessibilitySettingsIntent() {
+        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return intent;
     }
 
     public static Intent getOverlaySettingsIntent(Context context) {

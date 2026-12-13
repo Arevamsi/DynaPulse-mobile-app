@@ -28,6 +28,7 @@ public class PermissionsActivity extends AppCompatActivity {
     private TextView statusNotifListener;
     private TextView statusPostNotif;
     private TextView statusBatteryOpt;
+    private TextView statusAccessibility;
     private MaterialButton btnGrantPostNotif;
 
     private final ActivityResultLauncher<String> postNotifLauncher =
@@ -66,6 +67,7 @@ public class PermissionsActivity extends AppCompatActivity {
         statusNotifListener = findViewById(R.id.statusNotifListener);
         statusPostNotif = findViewById(R.id.statusPostNotif);
         statusBatteryOpt = findViewById(R.id.statusBatteryOpt);
+        statusAccessibility = findViewById(R.id.statusAccessibility);
         btnGrantPostNotif = findViewById(R.id.btnGrantPostNotif);
 
         findViewById(R.id.btnGrantOverlay).setOnClickListener(v ->
@@ -103,6 +105,25 @@ public class PermissionsActivity extends AppCompatActivity {
 
         findViewById(R.id.btnAppInfo).setOnClickListener(v ->
                 launchSafely(PermissionManager.getAppDetailsSettingsIntent(this), null));
+
+        findViewById(R.id.btnGrantAccessibility).setOnClickListener(v -> {
+            Toast.makeText(
+                    this,
+                    "Open Downloaded Apps → DynaPulse Full Camera-Area Island Touch → Turn On.",
+                    Toast.LENGTH_LONG
+            ).show();
+            launchSafely(PermissionManager.getAccessibilitySettingsIntent(),
+                    PermissionManager.getAppDetailsSettingsIntent(this));
+        });
+
+        findViewById(R.id.btnUnlockAccessibilityRestricted).setOnClickListener(v -> {
+            Toast.makeText(
+                    this,
+                    "Tap ⋮ (top right) → 'Allow restricted settings', then enable Accessibility.",
+                    Toast.LENGTH_LONG
+            ).show();
+            launchSafely(PermissionManager.getAppDetailsSettingsIntent(this), null);
+        });
     }
 
     @Override
@@ -116,6 +137,7 @@ public class PermissionsActivity extends AppCompatActivity {
         applyBadge(statusNotifListener, PermissionManager.isNotificationListenerEnabled(this), "Granted", "Needed for Media/Notifs");
         applyBadge(statusPostNotif, PermissionManager.hasPostNotificationsPermission(this), "Granted", "Recommended");
         applyBadge(statusBatteryOpt, PermissionManager.isIgnoringBatteryOptimizations(this), "Unrestricted", "Optimized");
+        applyBadge(statusAccessibility, PermissionManager.isAccessibilityOverlayEnabled(this), "Active (Full Pill Touch)", "Recommended");
 
         if (PermissionManager.hasPostNotificationsPermission(this)) {
             btnGrantPostNotif.setText("Allowed");

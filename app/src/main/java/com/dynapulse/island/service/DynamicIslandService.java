@@ -87,6 +87,7 @@ public class DynamicIslandService extends Service implements
     private static final int NOTIF_ID_CHARGING_FULL = 1002;
     private static final int NOTIF_ID_TIMER_DONE = 1003;
 
+    private static volatile DynamicIslandService runningInstance = null;
     private static volatile boolean serviceRunning = false;
     private static volatile String lastStartupError = null;
 
@@ -110,6 +111,7 @@ public class DynamicIslandService extends Service implements
     private SystemAlertsMonitor systemAlertsMonitor;
 
     private boolean overlayAdded = false;
+    private boolean usingAccessibilityOverlay = false;
     private boolean receiversRegistered = false;
     private boolean screenOn = true;
     private boolean isLandscape = false;
@@ -178,7 +180,7 @@ public class DynamicIslandService extends Service implements
     }
 
     public static boolean startSafely(Context context) {
-        if (!PermissionManager.canDrawOverlays(context)) {
+        if (!PermissionManager.hasEssentialOverlayPermission(context)) {
             return false;
         }
         Intent intent = new Intent(context, DynamicIslandService.class);
@@ -189,6 +191,14 @@ public class DynamicIslandService extends Service implements
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    public static void notifyAccessibilityOverlayStateChanged() {
+        DynamicIslandService svc = runningInstance;
+        if (svc == null) {
+            return;
+        }
+        svc.mainHandler.post(svc::syncOverlayWindowTypeIfNeeded);
     }
 
     public static void stopSafely(Context context) {
@@ -203,6 +213,7 @@ public class DynamicIslandService extends Service implements
     @Override
     public void onCreate() {
         super.onCreate();
+        runningInstance = this;
         serviceRunning = true;
         lastStartupError = null;
         prefs = new DynaPrefs(this);
@@ -219,7 +230,7 @@ public class DynamicIslandService extends Service implements
             return;
         }
 
-        if (!PermissionManager.canDrawOverlays(this)) {
+        if (!PermissionManager.hasEssentialOverlayPermission(this)) {
             lastStartupError = "Overlay permission is not granted.";
             prefs.setIslandEnabled(false);
             stopSelf();
@@ -266,7 +277,7 @@ public class DynamicIslandService extends Service implements
                 triggerDemoConnectivity();
             }
         }
-        if (!overlayAdded && PermissionManager.canDrawOverlays(this)) {
+        if (!overlayAdded && PermissionManager.hasEssentialOverlayPermission(this)) {
             try {
                 setupOverlayWindow();
                 refreshIslandUI();
@@ -327,14 +338,57 @@ public class DynamicIslandService extends Service implements
         }
     }
 
-    private void setupOverlayWindow() {
-        if (overlayAdded || windowManager == null) {
+    private void syncOverlayWindowTypeIfNeeded() {
+        if (!serviceRunning) {
             return;
         }
+        boolean shouldUseAcc = DynaAccessibilityOverlayService.isConnected();
+        if (overlayAdded && shouldUseAcc == usingAccessibilityOverlay) {
+            return;
+        }
+        detachOverlayView();
+        setupOverlayWindow();
+        if (overlayAdded) {
+            refreshIslandUI();
+        }
+    }
+
+    private void detachOverlayView() {
+        if (overlayAdded && windowManager != null && islandView != null) {
+            try {
+                windowManager.removeViewImmediate(islandView);
+            } catch (Throwable ignored) {
+            }
+            overlayAdded = false;
+            islandView = null;
+            usingAccessibilityOverlay = false;
+        }
+    }
+
+    private void setupOverlayWindow() {
+        if (overlayAdded) {
+            return;
+        }
+        DynaAccessibilityOverlayService accService = DynaAccessibilityOverlayService.getActiveInstance();
+        boolean preferAcc = accService != null;
+        WindowManager targetWm = preferAcc
+                ? (WindowManager) accService.getSystemService(WINDOW_SERVICE)
+                : (WindowManager) getSystemService(WINDOW_SERVICE);
+        if (targetWm == null) {
+            targetWm = (WindowManager) getSystemService(WINDOW_SERVICE);
+            preferAcc = false;
+        }
+        if (targetWm == null) {
+            return;
+        }
+
+        windowManager = targetWm;
+        usingAccessibilityOverlay = preferAcc;
         cutoutInfo = CutoutHelper.detectCutout(this, null);
         currentPlacement = CutoutHelper.computePlacement(this, cutoutInfo, prefs);
 
-        Context themedContext = new ContextThemeWrapper(this, R.style.Theme_DynaPulse_Dark);
+        Context hostContext = preferAcc ? accService : this;
+        Context themedContext = new ContextThemeWrapper(hostContext, R.style.Theme_DynaPulse_Dark);
         islandView = new DynamicIslandView(themedContext, animatorController, this);
         islandView.applyPlacementSpacer(currentPlacement);
 
@@ -345,10 +399,14 @@ public class DynamicIslandService extends Service implements
             overlayFlags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
         }
 
+        int windowType = preferAcc
+                ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+                : WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+
         layoutParams = new WindowManager.LayoutParams(
                 currentPlacement.compactWidthPx,
                 currentPlacement.compactHeightPx + currentPlacement.touchBottomPadPx,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                windowType,
                 overlayFlags,
                 PixelFormat.TRANSLUCENT
         );
@@ -376,7 +434,26 @@ public class DynamicIslandService extends Service implements
                 }
             });
         } catch (Throwable e) {
+            if (preferAcc && PermissionManager.canDrawOverlays(this)) {
+                usingAccessibilityOverlay = false;
+                islandView = null;
+                windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+                if (windowManager != null) {
+                    Context fallbackCtx = new ContextThemeWrapper(this, R.style.Theme_DynaPulse_Dark);
+                    islandView = new DynamicIslandView(fallbackCtx, animatorController, this);
+                    islandView.applyPlacementSpacer(currentPlacement);
+                    layoutParams.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+                    try {
+                        windowManager.addView(islandView, layoutParams);
+                        overlayAdded = true;
+                        return;
+                    } catch (Throwable fallbackErr) {
+                        e = fallbackErr;
+                    }
+                }
+            }
             overlayAdded = false;
+            usingAccessibilityOverlay = false;
             lastStartupError = "Overlay window failed: " + e.getMessage();
         }
     }
@@ -1338,6 +1415,9 @@ public class DynamicIslandService extends Service implements
 
     @Override
     public void onDestroy() {
+        if (runningInstance == this) {
+            runningInstance = null;
+        }
         serviceRunning = false;
         mainHandler.removeCallbacksAndMessages(null);
 
@@ -1373,14 +1453,7 @@ public class DynamicIslandService extends Service implements
             receiversRegistered = false;
         }
 
-        if (overlayAdded && windowManager != null && islandView != null) {
-            try {
-                windowManager.removeViewImmediate(islandView);
-            } catch (Throwable ignored) {
-            }
-            overlayAdded = false;
-            islandView = null;
-        }
+        detachOverlayView();
 
         super.onDestroy();
     }

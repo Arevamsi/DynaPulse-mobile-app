@@ -3,6 +3,8 @@
     <string name="app_name">DynaPulse</string>
     <string name="app_tagline">Dynamic Island for Android</string>
     <string name="notification_listener_label">DynaPulse Notification &amp; Media Bridge</string>
+    <string name="accessibility_service_label">DynaPulse Full Camera-Area Island Touch</string>
+    <string name="accessibility_service_desc">Allows the Dynamic Island pill to sit above the status bar layer so every part of the pill around the camera cutout responds to taps and swipes. Does not read screen text or app content.</string>
 
     <!-- Notification Channels -->
     <string name="channel_island_service_name">DynaPulse Overlay Service</string>
