@@ -478,10 +478,10 @@ public class DynamicIslandService extends Service implements
             IslandMode secondary = islandData.getSecondaryActivity(mode, prefs);
             boolean hasSec = prefs.isSecondaryPillEnabled() && secondary != null;
             boolean secOnLeft = "left".equals(prefs.getSecondarySide());
-            int baseW = (mode == IslandMode.IDLE)
+            int baseW = (mode == IslandMode.IDLE || mode == IslandMode.SHORTCUTS)
                     ? currentPlacement.compactWidthPx
                     : currentPlacement.compactActiveWidthPx;
-            int baseX = (mode == IslandMode.IDLE)
+            int baseX = (mode == IslandMode.IDLE || mode == IslandMode.SHORTCUTS)
                     ? currentPlacement.xOffsetPx
                     : currentPlacement.compactActiveXOffsetPx;
             int secExtra = hasSec ? CutoutHelper.dpToPx(this, 38) : 0;

@@ -41,7 +41,13 @@ public class SplashActivity extends AppCompatActivity {
                 .setDuration(420L)
                 .start();
 
-        handler.postDelayed(routeRunnable, 650L);
+        View footer = findViewById(R.id.splashPrivacyFooter);
+        if (footer != null) {
+            footer.setAlpha(0f);
+            footer.animate().alpha(1f).setDuration(420L).start();
+        }
+
+        handler.postDelayed(routeRunnable, 1100L);
     }
 
     private void navigateNext() {

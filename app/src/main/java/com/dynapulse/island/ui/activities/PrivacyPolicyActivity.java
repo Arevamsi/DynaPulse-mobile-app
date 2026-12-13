@@ -35,7 +35,9 @@ public class PrivacyPolicyActivity extends AppCompatActivity {
                         + "4. Local Preferences\n"
                         + "Your visual customization settings (pill dimensions, theme, toggles) are stored locally in Android SharedPreferences.\n\n"
                         + "5. User Control\n"
-                        + "You may disable the overlay, revoke Notification Access, or uninstall DynaPulse at any time from Android Settings."
+                        + "You may disable the overlay, revoke Notification Access, or uninstall DynaPulse at any time from Android Settings.\n\n"
+                        + "6. Author & Publisher\n"
+                        + "Published and authored by Are Vamsikrishna."
         );
     }
 }

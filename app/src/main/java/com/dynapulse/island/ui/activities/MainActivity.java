@@ -3,8 +3,12 @@ package com.dynapulse.island.ui.activities;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ViewFlipper;
@@ -21,8 +25,10 @@ import com.dynapulse.island.prefs.DynaPrefs;
 import com.dynapulse.island.prefs.GestureAction;
 import com.dynapulse.island.service.DynamicIslandService;
 import com.dynapulse.island.timer.TimerStopwatchManager;
+import com.dynapulse.island.ui.island.CircularRingView;
 import com.dynapulse.island.ui.island.CutoutHelper;
 import com.dynapulse.island.util.ThemeHelper;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -33,18 +39,17 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 4-tab companion dashboard (Home, Island, Behavior, Settings) matching the
- * reference UI
- * with all features unlocked and live WindowManager synchronization.
+ * 4-tab companion dashboard (Home, Island, Behavior, Settings) matching the Shima Material 3
+ * Expressive reference UI with all features unlocked and live WindowManager synchronization.
  */
 public class MainActivity extends AppCompatActivity implements TimerStopwatchManager.Listener {
 
     private DynaPrefs prefs;
     private String appliedTheme;
+    private String appliedPalette;
     private boolean appliedDynamicTheme;
     private boolean updatingUiProgrammatically = false;
 
@@ -59,6 +64,10 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     private TextView txtCutoutSummary;
     private View cardPermissionBanner;
     private TextView txtMissingPermissionsDetail;
+    private View rowAttnAccessibility;
+    private View rowAttnNotif;
+    private View rowAttnBattery;
+    private View badgeNotifPermNeeded;
     private TextView txtTimerReadout;
     private View timerActiveControlsRow;
     private MaterialButton btnTimerPauseResume;
@@ -77,8 +86,16 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     private Slider slShapeAlpha;
     private TextView txtShapeRadiusVal;
     private Slider slShapeRadius;
+    private MaterialButtonToggleGroup toggleMotionStyle;
+    private TextView txtAnimSpeedVal;
+    private Slider slIslandAnimSpeed;
+    private TextView txtTypographySizeVal;
+    private Slider slTypographySize;
+    private TextView txtSecondaryPillSummary;
+    private TextView txtHideIslandSummary;
 
     // Behavior Tab
+    private TextView txtBehaviorPreviewLabel;
     private TextView valGestureTap;
     private TextView valGestureDoubleTap;
     private TextView valGestureLongPress;
@@ -108,6 +125,7 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     protected void onCreate(Bundle savedInstanceState) {
         prefs = new DynaPrefs(this);
         appliedTheme = prefs.getAppTheme();
+        appliedPalette = prefs.getAccentPalette();
         appliedDynamicTheme = prefs.isDynamicThemeEnabled();
         ThemeHelper.applyActivityTheme(this);
         super.onCreate(savedInstanceState);
@@ -121,21 +139,32 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         selectTab(0);
     }
 
+    private int resolveThemeAttrColor(int attrRes, int fallbackColorRes) {
+        TypedValue tv = new TypedValue();
+        if (getTheme().resolveAttribute(attrRes, tv, true)) {
+            if (tv.resourceId != 0) {
+                return ContextCompat.getColor(this, tv.resourceId);
+            }
+            return tv.data;
+        }
+        return ContextCompat.getColor(this, fallbackColorRes);
+    }
+
     private void bindNavigation() {
         tabFlipper = findViewById(R.id.mainTabFlipper);
-        navTabContainers = new View[] {
+        navTabContainers = new View[]{
                 findViewById(R.id.navTabHome),
                 findViewById(R.id.navTabIsland),
                 findViewById(R.id.navTabBehavior),
                 findViewById(R.id.navTabSettings)
         };
-        navTabIcons = new ImageView[] {
+        navTabIcons = new ImageView[]{
                 findViewById(R.id.navIconHome),
                 findViewById(R.id.navIconIsland),
                 findViewById(R.id.navIconBehavior),
                 findViewById(R.id.navIconSettings)
         };
-        navTabLabels = new TextView[] {
+        navTabLabels = new TextView[]{
                 findViewById(R.id.navLabelHome),
                 findViewById(R.id.navLabelIsland),
                 findViewById(R.id.navLabelBehavior),
@@ -153,14 +182,26 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
 
     private void selectTab(int index) {
         tabFlipper.setDisplayedChild(index);
-        int activeColor = ContextCompat.getColor(this, R.color.dyna_accent);
-        int inactiveColor = ContextCompat.getColor(this, R.color.dark_text_secondary);
+        int activeTextColor = resolveThemeAttrColor(R.attr.dynaTextPrimary, R.color.dark_text_primary);
+        int inactiveColor = resolveThemeAttrColor(R.attr.dynaTextSecondary, R.color.dark_text_secondary);
 
         for (int i = 0; i < navTabContainers.length; i++) {
             boolean selected = (i == index);
             navTabContainers[i].setBackgroundResource(selected ? R.drawable.bg_nav_tab_selected : 0);
-            navTabIcons[i].setColorFilter(selected ? activeColor : inactiveColor);
-            navTabLabels[i].setTextColor(selected ? activeColor : inactiveColor);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) navTabContainers[i].getLayoutParams();
+            lp.weight = selected ? 1.45f : 0.85f;
+            navTabContainers[i].setLayoutParams(lp);
+            navTabIcons[i].setColorFilter(selected ? activeTextColor : inactiveColor);
+            navTabLabels[i].setVisibility(selected ? View.VISIBLE : View.GONE);
+            navTabLabels[i].setTextColor(activeTextColor);
+        }
+        if (index == 0) {
+            refreshStatusUi();
+        } else if (index == 1) {
+            refreshIslandTabValues();
+        } else if (index == 3) {
+            refreshReliabilityCenter();
+            updateSelectedSwatchHighlight();
         }
     }
 
@@ -172,14 +213,29 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         txtCutoutSummary = findViewById(R.id.txtCutoutSummary);
         cardPermissionBanner = findViewById(R.id.cardPermissionBanner);
         txtMissingPermissionsDetail = findViewById(R.id.txtMissingPermissionsDetail);
+        rowAttnAccessibility = findViewById(R.id.rowAttnAccessibility);
+        rowAttnNotif = findViewById(R.id.rowAttnNotif);
+        rowAttnBattery = findViewById(R.id.rowAttnBattery);
+        badgeNotifPermNeeded = findViewById(R.id.badgeNotifPermNeeded);
         txtTimerReadout = findViewById(R.id.txtTimerReadout);
         timerActiveControlsRow = findViewById(R.id.timerActiveControlsRow);
         btnTimerPauseResume = findViewById(R.id.btnMainTimerPauseResume);
+
+        setupAccordion(R.id.headerAttentionBanner, R.id.bodyAttentionItems, R.id.arrowAttentionBanner);
 
         findViewById(R.id.btnHomePermissions)
                 .setOnClickListener(v -> startActivity(new Intent(this, PermissionsActivity.class)));
         findViewById(R.id.btnBannerSetup)
                 .setOnClickListener(v -> startActivity(new Intent(this, PermissionsActivity.class)));
+        findViewById(R.id.btnAttnNotifAllow)
+                .setOnClickListener(v -> startActivity(PermissionManager.getNotificationListenerSettingsIntent()));
+        findViewById(R.id.btnAttnBatteryFix)
+                .setOnClickListener(v -> startActivity(PermissionManager.getBatteryOptimizationSettingsIntent(this)));
+
+        View tipBanner = findViewById(R.id.cardHomeTipBanner);
+        findViewById(R.id.btnDismissTipBanner).setOnClickListener(v -> tipBanner.setVisibility(View.GONE));
+
+        findViewById(R.id.btnAlertsSelectAll).setOnClickListener(v -> enableAllAlerts());
 
         switchMaster.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (updatingUiProgrammatically)
@@ -278,11 +334,49 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         });
     }
 
+    private void enableAllAlerts() {
+        updatingUiProgrammatically = true;
+        int[] ids = {
+                R.id.swHomeCharging, R.id.swHomeChargingStopped, R.id.swHomeBatteryFull,
+                R.id.swHomeLowBattery, R.id.swHomeBatterySaver,
+                R.id.swHomeWifi, R.id.swHomeBluetooth, R.id.swHomeAirplane,
+                R.id.swHomeHotspot, R.id.swHomeVpn,
+                R.id.swHomeVolume, R.id.swHomeRingMode, R.id.swHomeDnd,
+                R.id.swHomeFlashlight, R.id.swHomeBrightness, R.id.swHomeRotation, R.id.swHomeAppsChange
+        };
+        for (int id : ids) {
+            MaterialSwitch sw = findViewById(id);
+            if (sw != null) sw.setChecked(true);
+        }
+        prefs.setChargingEnabled(true);
+        prefs.setChargingStoppedAlertEnabled(true);
+        prefs.setBatteryFullAlertEnabled(true);
+        prefs.setLowBatteryAlertEnabled(true);
+        prefs.setBatterySaverAlertEnabled(true);
+        prefs.setWifiAlertEnabled(true);
+        prefs.setBluetoothAlertEnabled(true);
+        prefs.setAirplaneAlertEnabled(true);
+        prefs.setHotspotAlertEnabled(true);
+        prefs.setVpnAlertEnabled(true);
+        prefs.setVolumeEnabled(true);
+        prefs.setRingModeAlertEnabled(true);
+        prefs.setDndAlertEnabled(true);
+        prefs.setFlashlightAlertEnabled(true);
+        prefs.setBrightnessAlertEnabled(true);
+        prefs.setRotationAlertEnabled(true);
+        prefs.setAppsChangeAlertEnabled(true);
+        updatingUiProgrammatically = false;
+        Toast.makeText(this, "All system alerts enabled.", Toast.LENGTH_SHORT).show();
+    }
+
     // --- ISLAND TAB ---
 
     private void bindAndWireIslandTab() {
         setupAccordion(R.id.headerIslandGeometry, R.id.bodyIslandGeometry, R.id.arrowIslandGeometry);
         setupAccordion(R.id.headerIslandShape, R.id.bodyIslandShape, R.id.arrowIslandShape);
+        setupAccordion(R.id.headerIslandAnimations, R.id.bodyIslandAnimations, R.id.arrowIslandAnimations);
+        setupAccordion(R.id.headerIslandTypography, R.id.bodyIslandTypography, R.id.arrowIslandTypography);
+        setupAccordion(R.id.headerHideIsland, R.id.bodyHideIsland, R.id.arrowHideIsland);
 
         txtNudgeOffsets = findViewById(R.id.txtNudgeOffsets);
         txtIslandWidthVal = findViewById(R.id.txtIslandWidthVal);
@@ -297,6 +391,14 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         slShapeAlpha = findViewById(R.id.slShapeAlpha);
         txtShapeRadiusVal = findViewById(R.id.txtShapeRadiusVal);
         slShapeRadius = findViewById(R.id.slShapeRadius);
+
+        toggleMotionStyle = findViewById(R.id.toggleMotionStyle);
+        txtAnimSpeedVal = findViewById(R.id.txtAnimSpeedVal);
+        slIslandAnimSpeed = findViewById(R.id.slIslandAnimSpeed);
+        txtTypographySizeVal = findViewById(R.id.txtTypographySizeVal);
+        slTypographySize = findViewById(R.id.slTypographySize);
+        txtSecondaryPillSummary = findViewById(R.id.txtSecondaryPillSummary);
+        txtHideIslandSummary = findViewById(R.id.txtHideIslandSummary);
 
         findViewById(R.id.btnNudgeLeft).setOnClickListener(v -> nudge(-1, 0));
         findViewById(R.id.btnNudgeRight).setOnClickListener(v -> nudge(1, 0));
@@ -348,19 +450,164 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
                 prefs.setCornerRadiusDp(val);
         });
 
+        toggleMotionStyle.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
+            if (updatingUiProgrammatically || !isChecked) return;
+            String style = DynaPrefs.MOTION_SPRING;
+            if (checkedId == R.id.btnMotionEmphasized) style = DynaPrefs.MOTION_EMPHASIZED;
+            else if (checkedId == R.id.btnMotionFluid) style = DynaPrefs.MOTION_FLUID;
+            prefs.setMotionStyle(style);
+        });
+
+        slIslandAnimSpeed.addOnChangeListener((s, value, fromUser) -> {
+            float rounded = Math.round(value * 10f) / 10f;
+            txtAnimSpeedVal.setText("Speed: " + rounded + "x");
+            if (fromUser) {
+                prefs.setAnimSpeedMultiplier(rounded);
+            }
+        });
+
+        slTypographySize.addOnChangeListener((s, value, fromUser) -> {
+            int val = Math.round(value);
+            txtTypographySizeVal.setText("Text Size: " + val + "%");
+            if (fromUser) {
+                prefs.setTextSizePct(val);
+            }
+        });
+
         wireSwitch(R.id.swShapeBevel, prefs.isBevelEnabled(), prefs::setBevelEnabled);
         wireSwitch(R.id.swSecondaryPill, prefs.isSecondaryPillEnabled(), prefs::setSecondaryPillEnabled);
         wireSwitch(R.id.swProgressRing, prefs.isProgressRingEnabled(), prefs::setProgressRingEnabled);
-        wireSwitch(R.id.swHideEmpty, prefs.isHideWhenEmpty(), prefs::setHideWhenEmpty);
-        wireSwitch(R.id.swHideFullscreen, prefs.isHideInFullscreen(), prefs::setHideInFullscreen);
-        wireSwitch(R.id.swHideLockscreen, prefs.isHideOnLockscreen(), prefs::setHideOnLockscreen);
+        wireSwitch(R.id.swHideEmpty, prefs.isHideWhenEmpty(), v -> {
+            prefs.setHideWhenEmpty(v);
+            updateHideSummary();
+        });
+        wireSwitch(R.id.swHideFullscreen, prefs.isHideInFullscreen(), v -> {
+            prefs.setHideInFullscreen(v);
+            updateHideSummary();
+        });
+        wireSwitch(R.id.swHideLockscreen, prefs.isHideOnLockscreen(), v -> {
+            prefs.setHideOnLockscreen(v);
+            updateHideSummary();
+        });
 
+        findViewById(R.id.cardSecondaryPillEditor).setOnClickListener(v -> showSecondaryPillSheet());
         findViewById(R.id.btnOpenFullCustomize)
                 .setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.cardAppShortcuts)
                 .setOnClickListener(v -> startActivity(new Intent(this, AppShortcutsActivity.class)));
 
         refreshIslandTabValues();
+    }
+
+    private void showSecondaryPillSheet() {
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_secondary_pill, null, false);
+        sheet.setContentView(view);
+
+        View circleLeft = view.findViewById(R.id.previewSecCircleLeft);
+        View circleRight = view.findViewById(R.id.previewSecCircleRight);
+        CircularRingView previewRingLeft = view.findViewById(R.id.previewSecRingLeft);
+        CircularRingView previewRingRight = view.findViewById(R.id.previewSecRingRight);
+
+        MaterialSwitch swSec = view.findViewById(R.id.swSheetSecondaryPill);
+        MaterialSwitch swRing = view.findViewById(R.id.swSheetProgressRing);
+        RadioGroup rgSep = view.findViewById(R.id.rgSheetSeparation);
+        MaterialButtonToggleGroup toggleSide = view.findViewById(R.id.toggleSheetSide);
+
+        View[] styleTiles = {
+                view.findViewById(R.id.ringStyle0),
+                view.findViewById(R.id.ringStyle1),
+                view.findViewById(R.id.ringStyle2),
+                view.findViewById(R.id.ringStyle3)
+        };
+        CircularRingView[] ringSamples = {
+                view.findViewById(R.id.ringSample0),
+                view.findViewById(R.id.ringSample1),
+                view.findViewById(R.id.ringSample2),
+                view.findViewById(R.id.ringSample3)
+        };
+
+        Runnable syncPreview = () -> {
+            boolean enabled = prefs.isSecondaryPillEnabled();
+            boolean ringOn = prefs.isProgressRingEnabled();
+            boolean leftSide = "left".equals(prefs.getSecondarySide());
+            int style = prefs.getProgressRingStyle();
+
+            circleLeft.setVisibility(enabled && leftSide ? View.VISIBLE : View.GONE);
+            circleRight.setVisibility(enabled && !leftSide ? View.VISIBLE : View.GONE);
+
+            previewRingLeft.setVisibility(ringOn ? View.VISIBLE : View.GONE);
+            previewRingRight.setVisibility(ringOn ? View.VISIBLE : View.GONE);
+            previewRingLeft.setRingStyle(style);
+            previewRingRight.setRingStyle(style);
+            previewRingLeft.setProgress(0.76f, false);
+            previewRingRight.setProgress(0.76f, false);
+
+            for (int i = 0; i < styleTiles.length; i++) {
+                ringSamples[i].setRingStyle(i);
+                ringSamples[i].setProgress(0.74f, false);
+                styleTiles[i].setBackgroundResource(i == style
+                        ? R.drawable.bg_swatch_selected_frame
+                        : R.drawable.bg_m3_group_mid);
+            }
+            refreshIslandTabValues();
+        };
+
+        swSec.setChecked(prefs.isSecondaryPillEnabled());
+        swSec.setOnCheckedChangeListener((b, c) -> {
+            prefs.setSecondaryPillEnabled(c);
+            syncPreview.run();
+        });
+
+        swRing.setChecked(prefs.isProgressRingEnabled());
+        swRing.setOnCheckedChangeListener((b, c) -> {
+            prefs.setProgressRingEnabled(c);
+            syncPreview.run();
+        });
+
+        for (int i = 0; i < styleTiles.length; i++) {
+            final int styleIdx = i;
+            styleTiles[i].setOnClickListener(v1 -> {
+                prefs.setProgressRingStyle(styleIdx);
+                syncPreview.run();
+            });
+        }
+
+        String sep = prefs.getSecondarySeparation();
+        if ("pop".equals(sep)) rgSep.check(R.id.rbSepPop);
+        else if ("slide".equals(sep)) rgSep.check(R.id.rbSepSlide);
+        else rgSep.check(R.id.rbSepTeardrop);
+
+        rgSep.setOnCheckedChangeListener((g, id) -> {
+            if (id == R.id.rbSepPop) prefs.setSecondarySeparation("pop");
+            else if (id == R.id.rbSepSlide) prefs.setSecondarySeparation("slide");
+            else prefs.setSecondarySeparation("teardrop");
+        });
+
+        toggleSide.check("right".equals(prefs.getSecondarySide())
+                ? R.id.btnSheetSideRight
+                : R.id.btnSheetSideLeft);
+        toggleSide.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            prefs.setSecondarySide(checkedId == R.id.btnSheetSideRight ? "right" : "left");
+            syncPreview.run();
+        });
+
+        view.findViewById(R.id.btnSheetSecReset).setOnClickListener(v1 -> {
+            prefs.setSecondaryPillEnabled(true);
+            prefs.setProgressRingEnabled(true);
+            prefs.setProgressRingStyle(0);
+            prefs.setSecondarySeparation("teardrop");
+            prefs.setSecondarySide("left");
+            swSec.setChecked(true);
+            swRing.setChecked(true);
+            rgSep.check(R.id.rbSepTeardrop);
+            toggleSide.check(R.id.btnSheetSideLeft);
+            syncPreview.run();
+        });
+
+        syncPreview.run();
+        sheet.show();
     }
 
     private void nudge(int dx, int dy) {
@@ -392,12 +639,41 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         ThemeHelper.setSliderValueSafe(slShapeRadius, rad);
         txtShapeAlphaVal.setText("Background Alpha: " + alpha + "%");
         txtShapeRadiusVal.setText("Corner Radius: " + rad + " dp");
+
+        String motion = prefs.getMotionStyle();
+        if (DynaPrefs.MOTION_EMPHASIZED.equals(motion)) toggleMotionStyle.check(R.id.btnMotionEmphasized);
+        else if (DynaPrefs.MOTION_FLUID.equals(motion)) toggleMotionStyle.check(R.id.btnMotionFluid);
+        else toggleMotionStyle.check(R.id.btnMotionSpring);
+
+        float spd = prefs.getAnimSpeedMultiplier();
+        ThemeHelper.setSliderValueSafe(slIslandAnimSpeed, spd);
+        txtAnimSpeedVal.setText("Speed: " + (Math.round(spd * 10f) / 10f) + "x");
+
+        int textPct = prefs.getTextSizePct();
+        ThemeHelper.setSliderValueSafe(slTypographySize, textPct);
+        txtTypographySizeVal.setText("Text Size: " + textPct + "%");
+
+        String sideLabel = "right".equals(prefs.getSecondarySide()) ? "Right" : "Left";
+        txtSecondaryPillSummary.setText(prefs.isSecondaryPillEnabled()
+                ? ("On • " + sideLabel + " • " + prefs.getSecondarySeparation()
+                + (prefs.isProgressRingEnabled() ? " • ring enabled" : ""))
+                : "Off • tap to configure circle alert & progress ring");
+        updateHideSummary();
         updatingUiProgrammatically = false;
+    }
+
+    private void updateHideSummary() {
+        int count = 0;
+        if (prefs.isHideWhenEmpty()) count++;
+        if (prefs.isHideInFullscreen()) count++;
+        if (prefs.isHideOnLockscreen()) count++;
+        txtHideIslandSummary.setText(count + " of 3 rules on");
     }
 
     // --- BEHAVIOR TAB ---
 
     private void bindAndWireBehaviorTab() {
+        txtBehaviorPreviewLabel = findViewById(R.id.txtBehaviorPreviewLabel);
         valGestureTap = findViewById(R.id.valGestureTap);
         valGestureDoubleTap = findViewById(R.id.valGestureDoubleTap);
         valGestureLongPress = findViewById(R.id.valGestureLongPress);
@@ -435,6 +711,9 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     }
 
     private void pickGestureAction(String title, String prefKey, GestureAction fallback) {
+        if (txtBehaviorPreviewLabel != null) {
+            txtBehaviorPreviewLabel.setText(title);
+        }
         GestureAction[] all = GestureAction.values();
         String[] labels = new String[all.length];
         GestureAction current = prefs.getGestureAction(prefKey, fallback);
@@ -488,6 +767,20 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             }
         });
 
+        wirePaletteSwatch(R.id.swatchTilePlum, ThemeHelper.PALETTE_PLUM);
+        wirePaletteSwatch(R.id.swatchTileTeal, ThemeHelper.PALETTE_TEAL);
+        wirePaletteSwatch(R.id.swatchTileRose, ThemeHelper.PALETTE_ROSE);
+        wirePaletteSwatch(R.id.swatchTileGold, ThemeHelper.PALETTE_GOLD);
+        wirePaletteSwatch(R.id.swatchTileBlue, ThemeHelper.PALETTE_BLUE);
+        wirePaletteSwatch(R.id.swatchTileSage, ThemeHelper.PALETTE_SAGE);
+        wirePaletteSwatch(R.id.swatchTileMono, ThemeHelper.PALETTE_MONO);
+        findViewById(R.id.swatchTileCustom).setOnClickListener(v -> {
+            prefs.setDynamicThemeEnabled(!prefs.isDynamicThemeEnabled());
+            ThemeHelper.applyNightMode(this);
+            recreate();
+        });
+        updateSelectedSwatchHighlight();
+
         String t = prefs.getAppTheme();
         if (DynaPrefs.THEME_LIGHT.equals(t))
             toggleSettingsThemeMode.check(R.id.btnModeLight);
@@ -519,7 +812,7 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         findViewById(R.id.btnBackupExport)
                 .setOnClickListener(v -> exportBackupLauncher.launch("dynapulse-backup.json"));
         findViewById(R.id.btnBackupImport).setOnClickListener(
-                v -> importBackupLauncher.launch(new String[] { "application/json", "text/plain" }));
+                v -> importBackupLauncher.launch(new String[]{"application/json", "text/plain"}));
 
         findViewById(R.id.cardSettingsCustomize)
                 .setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
@@ -528,14 +821,48 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
                 .setOnClickListener(v -> startActivity(new Intent(this, PrivacyPolicyActivity.class)));
     }
 
+    private void wirePaletteSwatch(int viewId, String paletteKey) {
+        View tile = findViewById(viewId);
+        if (tile == null) return;
+        tile.setOnClickListener(v -> {
+            prefs.setDynamicThemeEnabled(false);
+            prefs.setAccentPalette(paletteKey);
+            if (DynaPrefs.THEME_LIGHT.equals(prefs.getAppTheme())
+                    || DynaPrefs.THEME_AMOLED.equals(prefs.getAppTheme())) {
+                prefs.setAppTheme(DynaPrefs.THEME_DARK);
+            }
+            ThemeHelper.applyNightMode(this);
+            recreate();
+        });
+    }
+
+    private void updateSelectedSwatchHighlight() {
+        String active = prefs.getAccentPalette();
+        boolean dynamic = prefs.isDynamicThemeEnabled();
+        int[] ids = {
+                R.id.swatchTilePlum, R.id.swatchTileTeal, R.id.swatchTileRose,
+                R.id.swatchTileGold, R.id.swatchTileBlue, R.id.swatchTileSage, R.id.swatchTileMono
+        };
+        String[] keys = {
+                ThemeHelper.PALETTE_PLUM, ThemeHelper.PALETTE_TEAL, ThemeHelper.PALETTE_ROSE,
+                ThemeHelper.PALETTE_GOLD, ThemeHelper.PALETTE_BLUE, ThemeHelper.PALETTE_SAGE, ThemeHelper.PALETTE_MONO
+        };
+        for (int i = 0; i < ids.length; i++) {
+            View v = findViewById(ids[i]);
+            if (v != null) {
+                boolean selected = !dynamic && keys[i].equals(active);
+                v.setBackgroundResource(selected ? R.drawable.bg_swatch_selected_frame : 0);
+            }
+        }
+    }
+
     private void showWhatsNewDialog() {
         new AlertDialog.Builder(this)
                 .setTitle("DynaPulse v1.0 • Release Notes")
-                .setMessage("• Pure black Apple-inspired Dynamic Island pill around centered camera punch-holes\n"
-                        + "• All features unlocked: Secondary mini-pill, progress ring, interactive Music SeekBar, expandable multi-stream Volume card (Media, Ring, Notif, Alarm)\n"
-                        + "• System alerts: Battery & Power, Wi-Fi, Bluetooth, Hotspot, VPN, Airplane, Flashlight, Brightness, Rotation, DND, Apps\n"
-                        + "• Live Call, Navigation turn-by-turn, Multi-Timer & Stopwatch, and Favorite App Shortcuts\n"
-                        + "• Configurable Tap, Double Tap, Long Press & Swipe gestures + JSON Backup/Restore")
+                .setMessage("• Material 3 Expressive Plum & Lavender UI with 7 palette themes\n"
+                        + "• Zero-IPC 120Hz+ Damped Spring Dynamic Island morphing animations\n"
+                        + "• Custom anti-aliased Circular Progress Rings & Teardrop/Pop/Slide Secondary Pill\n"
+                        + "• All Pro alerts, Music SeekBar, Multi-Stream Volume & App Shortcuts unlocked")
                 .setPositiveButton("Got it", null)
                 .show();
     }
@@ -633,6 +960,7 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     protected void onResume() {
         super.onResume();
         if (!prefs.getAppTheme().equals(appliedTheme)
+                || !prefs.getAccentPalette().equals(appliedPalette)
                 || prefs.isDynamicThemeEnabled() != appliedDynamicTheme) {
             ThemeHelper.applyNightMode(this);
             recreate();
@@ -685,23 +1013,27 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     private void refreshStatusUi() {
         boolean active = prefs.isIslandEnabled() && PermissionManager.hasEssentialOverlayPermission(this);
         revertSwitch(active);
-        txtStatusTitle.setText(active ? "Active" : "Paused");
+        txtStatusTitle.setText(active ? "On" : "Off");
 
-        List<String> missing = new ArrayList<>();
-        if (!PermissionManager.hasEssentialOverlayPermission(this))
-            missing.add("Display Over Other Apps");
-        if (!PermissionManager.isNotificationListenerEnabled(this))
-            missing.add("Notification & Media Access");
-        if (!PermissionManager.hasPostNotificationsPermission(this))
-            missing.add("Post Notifications");
-        if (!PermissionManager.isAccessibilityOverlayEnabled(this))
-            missing.add("Full Camera Touch (Accessibility)");
+        boolean needAccOrOverlay = !PermissionManager.hasEssentialOverlayPermission(this)
+                || !PermissionManager.isAccessibilityOverlayEnabled(this);
+        boolean needNotif = !PermissionManager.isNotificationListenerEnabled(this);
+        boolean needBattery = !PermissionManager.isIgnoringBatteryOptimizations(this);
 
-        if (missing.isEmpty()) {
+        rowAttnAccessibility.setVisibility(needAccOrOverlay ? View.VISIBLE : View.GONE);
+        rowAttnNotif.setVisibility(needNotif ? View.VISIBLE : View.GONE);
+        rowAttnBattery.setVisibility(needBattery ? View.VISIBLE : View.GONE);
+        badgeNotifPermNeeded.setVisibility(needNotif ? View.VISIBLE : View.GONE);
+
+        int missingCount = (needAccOrOverlay ? 1 : 0) + (needNotif ? 1 : 0) + (needBattery ? 1 : 0);
+        if (missingCount == 0) {
             cardPermissionBanner.setVisibility(View.GONE);
         } else {
             cardPermissionBanner.setVisibility(View.VISIBLE);
-            txtMissingPermissionsDetail.setText("Missing: " + android.text.TextUtils.join(", ", missing));
+            txtMissingPermissionsDetail.setText(
+                    missingCount == 1
+                            ? "1 item needs attention"
+                            : (missingCount + " items need attention"));
         }
     }
 
@@ -714,24 +1046,24 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             long mins = Math.max(0L, (System.currentTimeMillis() - prefs.getServiceStartTimeMs()) / 60_000L);
             txtReliabilityStatus.setText("Service healthy • uptime " + mins + "m");
             txtReliabilityStatus.setTextColor(ContextCompat.getColor(this, R.color.dyna_emerald));
-            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dyna_emerald));
+            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dark_on_accent));
             txtReliabilityDetail.setText("Battery optimization unrestricted. Background overlay is stable.");
         } else if (!overlayOk) {
             txtReliabilityStatus.setText("Overlay permission required");
             txtReliabilityStatus.setTextColor(ContextCompat.getColor(this, R.color.dyna_rose));
-            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dyna_rose));
+            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dark_on_accent));
             txtReliabilityDetail.setText("Tap to grant Display Over Other Apps.");
         } else if (!batteryOk) {
             txtReliabilityStatus.setText("Battery saver is set to Optimized / Restricted");
             txtReliabilityStatus.setTextColor(ContextCompat.getColor(this, R.color.dyna_amber));
-            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dyna_amber));
+            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dark_on_accent));
             txtReliabilityDetail
                     .setText("On Redmi K50i / HyperOS, tap here to set Battery Saver to 'No restrictions'.");
         } else {
             txtReliabilityStatus.setText("Service idle (paused by user)");
-            txtReliabilityStatus.setTextColor(ContextCompat.getColor(this, R.color.dark_text_secondary));
-            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dyna_accent));
-            txtReliabilityDetail.setText("Enable Active on the Home tab to display the floating island.");
+            txtReliabilityStatus.setTextColor(resolveThemeAttrColor(R.attr.dynaTextSecondary, R.color.dark_text_secondary));
+            iconReliability.setColorFilter(ContextCompat.getColor(this, R.color.dark_on_accent));
+            txtReliabilityDetail.setText("Enable On on the Home tab to display the floating island.");
         }
     }
 

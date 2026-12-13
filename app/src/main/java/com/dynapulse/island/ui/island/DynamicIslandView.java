@@ -117,15 +117,18 @@ public class DynamicIslandView extends FrameLayout {
 
     // Secondary pills & outer touch wrapper
     private final View outerWrapper;
+    private final View rootPill;
     private final View secondaryPillLeft;
+    private final CircularRingView secondaryLeftRing;
     private final ImageView secondaryLeftIcon;
     private final View secondaryPillRight;
+    private final CircularRingView secondaryRightRing;
     private final ImageView secondaryRightIcon;
 
     // Compact views
     private final View compactContainer;
     private final View compactLeftWrapper;
-    private final ProgressBar compactProgressRing;
+    private final CircularRingView compactProgressRing;
     private final ImageView compactLeftImage;
     private final TextView compactLeftText;
     private final View compactCutoutSpacer;
@@ -213,6 +216,8 @@ public class DynamicIslandView extends FrameLayout {
     private final TextView genericSubLabel;
     private final TextView genericTitle;
     private final TextView genericBody;
+    private final View genericRightBadge;
+    private final CircularRingView genericRightRing;
     private final ProgressBar genericLiveProgress;
     private final View genericActionRow;
     private final TextView btnGenericDismiss;
@@ -239,6 +244,10 @@ public class DynamicIslandView extends FrameLayout {
     private boolean sysAlertIsFlashlight = false;
 
     private float currentRadiusPx;
+    private long trackedTimerMaxMs = 60_000L;
+    private boolean pendingSecondaryReveal = false;
+    private boolean pendingSecondaryOnLeft = true;
+    private String pendingSecondarySeparation = "teardrop";
     private final int alertStrokePx;
 
     public DynamicIslandView(
@@ -268,8 +277,10 @@ public class DynamicIslandView extends FrameLayout {
 
         outerWrapper = findViewById(R.id.islandOuterWrapper);
         secondaryPillLeft = findViewById(R.id.secondaryPillLeft);
+        secondaryLeftRing = findViewById(R.id.secondaryLeftRing);
         secondaryLeftIcon = findViewById(R.id.secondaryLeftIcon);
         secondaryPillRight = findViewById(R.id.secondaryPillRight);
+        secondaryRightRing = findViewById(R.id.secondaryRightRing);
         secondaryRightIcon = findViewById(R.id.secondaryRightIcon);
 
         secondaryBgLeft = makeCircleBg();
@@ -277,13 +288,14 @@ public class DynamicIslandView extends FrameLayout {
         secondaryPillLeft.setBackground(secondaryBgLeft);
         secondaryPillRight.setBackground(secondaryBgRight);
 
-        View rootPill = findViewById(R.id.islandRootPill);
+        rootPill = findViewById(R.id.islandRootPill);
         pillBackground = new GradientDrawable();
         pillBackground.setColor(Color.BLACK);
         pillBackground.setStroke(0, Color.TRANSPARENT);
         currentRadiusPx = CutoutHelper.dpToPx(context, DynaPrefs.DEFAULT_CORNER_RADIUS_DP);
         pillBackground.setCornerRadius(currentRadiusPx);
         rootPill.setBackground(pillBackground);
+        animatorController.installOutlineClip(rootPill, currentRadiusPx);
 
         // Compact
         compactContainer = findViewById(R.id.islandCompactContainer);
@@ -389,6 +401,8 @@ public class DynamicIslandView extends FrameLayout {
         genericSubLabel = findViewById(R.id.genericSubLabel);
         genericTitle = findViewById(R.id.genericTitle);
         genericBody = findViewById(R.id.genericBody);
+        genericRightBadge = findViewById(R.id.genericRightBadge);
+        genericRightRing = findViewById(R.id.genericRightRing);
         genericLiveProgress = findViewById(R.id.genericLiveProgress);
         genericActionRow = findViewById(R.id.genericActionRow);
         btnGenericDismiss = findViewById(R.id.btnGenericDismiss);
@@ -778,6 +792,9 @@ public class DynamicIslandView extends FrameLayout {
     }
 
     public void applyShapeAndTypography(DynaPrefs prefs) {
+        animatorController.setMotionStyle(prefs.getMotionStyle());
+        animatorController.setSpeedMultiplier(prefs.getAnimSpeedMultiplier());
+
         int bgAlpha = Math.round((prefs.getBgAlphaPct() / 100f) * 255f);
         int bgColor = Color.argb(bgAlpha, 0, 0, 0);
         pillBackground.setColor(bgColor);
@@ -874,6 +891,8 @@ public class DynamicIslandView extends FrameLayout {
         if (expand) {
             setAlpha(1f);
             outerWrapper.setPadding(0, 0, 0, 0);
+            secondaryPillLeft.setVisibility(GONE);
+            secondaryPillRight.setVisibility(GONE);
             int expandedW = placement.expandedWidthPx;
             int expandedH = Math.min(getExpandedHeightPx(mode), placement.maxExpandedHeightPx);
             int targetX = placement.xOffsetPx;
@@ -883,23 +902,23 @@ public class DynamicIslandView extends FrameLayout {
             params.flags = buildOverlayFlags(true);
 
             if (levelChanged) {
-                try {
-                    windowManager.updateViewLayout(this, params);
-                } catch (IllegalArgumentException ignored) {
-                }
                 animatorController.crossFadeContent(compactContainer, expandedScrollContainer, true);
             }
-            animatorController.animateDimensions(
+            animatorController.animatePillMorph(
                     windowManager,
                     this,
+                    rootPill,
                     params,
                     pillBackground,
                     expandedW,
                     expandedH,
                     targetX,
                     targetY,
+                    expandedW,
+                    expandedH,
                     currentRadiusPx,
                     targetRadius,
+                    true,
                     true,
                     null
             );
@@ -907,10 +926,10 @@ public class DynamicIslandView extends FrameLayout {
         } else {
             contextBarVisible = false;
             outerWrapper.setPadding(0, 0, 0, placement.touchBottomPadPx);
-            int baseW = (mode == IslandMode.IDLE)
+            int baseW = (mode == IslandMode.IDLE || mode == IslandMode.SHORTCUTS)
                     ? placement.compactWidthPx
                     : placement.compactActiveWidthPx;
-            int baseX = (mode == IslandMode.IDLE)
+            int baseX = (mode == IslandMode.IDLE || mode == IslandMode.SHORTCUTS)
                     ? placement.xOffsetPx
                     : placement.compactActiveXOffsetPx;
             int extraSecondary = hasSecondaryBubble ? CutoutHelper.dpToPx(getContext(), 38) : 0;
@@ -930,25 +949,35 @@ public class DynamicIslandView extends FrameLayout {
             }
 
             if (levelChanged) {
-                try {
-                    windowManager.updateViewLayout(this, params);
-                } catch (IllegalArgumentException ignored) {
-                }
+                // Keep secondary pill hidden while main pill shrinks, then pop/teardrop it cleanly in onEnd
+                secondaryPillLeft.setVisibility(GONE);
+                secondaryPillRight.setVisibility(GONE);
                 animatorController.crossFadeContent(expandedScrollContainer, compactContainer, false);
             }
-            animatorController.animateDimensions(
+            final boolean showSecOnEnd = levelChanged && hasSecondaryBubble;
+            animatorController.animatePillMorph(
                     windowManager,
                     this,
+                    rootPill,
                     params,
                     pillBackground,
                     compactW,
                     compactH,
                     targetX,
                     targetY,
+                    baseW,
+                    placement.compactHeightPx,
                     currentRadiusPx,
                     placement.cornerRadiusPx,
-                    levelChanged,
-                    null
+                    false,
+                    levelChanged || rootPill.getWidth() != baseW,
+                    () -> {
+                        if (showSecOnEnd && currentSecondaryMode != null) {
+                            View sec = pendingSecondaryOnLeft ? secondaryPillLeft : secondaryPillRight;
+                            sec.setVisibility(VISIBLE);
+                            animatorController.animateSecondaryReveal(sec, pendingSecondarySeparation, pendingSecondaryOnLeft);
+                        }
+                    }
             );
             currentRadiusPx = placement.cornerRadiusPx;
         }
@@ -971,10 +1000,10 @@ public class DynamicIslandView extends FrameLayout {
         int dp;
         switch (mode) {
             case MUSIC:
-                dp = 166;
+                dp = 162;
                 break;
             case NAVIGATION:
-                dp = 122;
+                dp = 120;
                 break;
             case TIMER:
             case STOPWATCH:
@@ -982,10 +1011,10 @@ public class DynamicIslandView extends FrameLayout {
             case CHARGING:
             case CHARGING_COMPLETE:
             case LOW_BATTERY:
-                dp = 88;
+                dp = 82;
                 break;
             case CALL:
-                dp = 92;
+                dp = 86;
                 break;
             case VOLUME:
                 dp = streamsDrawerOpen ? 292 : 142;
@@ -999,7 +1028,7 @@ public class DynamicIslandView extends FrameLayout {
             case CONNECTIVITY:
             case SYSTEM_ALERT:
             default:
-                dp = 124;
+                dp = 122;
                 break;
         }
         return CutoutHelper.dpToPx(getContext(), dp + extra);
@@ -1036,7 +1065,7 @@ public class DynamicIslandView extends FrameLayout {
         resetCompactSlots();
         hideAllExpandedPanels();
 
-        if (contextBarVisible || availableModes.size() > 1) {
+        if (contextBarVisible) {
             expandedContextBar.setVisibility(VISIBLE);
             int idx = availableModes.indexOf(mode);
             if (availableModes.size() > 1 && idx >= 0) {
@@ -1099,39 +1128,88 @@ public class DynamicIslandView extends FrameLayout {
     }
 
     private void renderSecondaryPill(IslandData data, IslandMode secondaryMode, DynaPrefs prefs) {
+        boolean wasLeftVisible = secondaryPillLeft.getVisibility() == VISIBLE;
+        boolean wasRightVisible = secondaryPillRight.getVisibility() == VISIBLE;
         secondaryPillLeft.setVisibility(GONE);
         secondaryPillRight.setVisibility(GONE);
+        secondaryLeftRing.setVisibility(GONE);
+        secondaryRightRing.setVisibility(GONE);
         if (expandLevel == ExpandLevel.EXPANDED
                 || !prefs.isSecondaryPillEnabled()
                 || secondaryMode == null) {
             return;
         }
         boolean onLeft = "left".equals(prefs.getSecondarySide());
+        pendingSecondaryOnLeft = onLeft;
+        pendingSecondarySeparation = prefs.getSecondarySeparation();
+
         View container = onLeft ? secondaryPillLeft : secondaryPillRight;
+        CircularRingView ring = onLeft ? secondaryLeftRing : secondaryRightRing;
         ImageView icon = onLeft ? secondaryLeftIcon : secondaryRightIcon;
         container.setVisibility(VISIBLE);
         icon.clearColorFilter();
+        applySecondaryCircularClip(icon, secondaryMode == IslandMode.MUSIC && data.mediaAlbumArt != null && !data.mediaAlbumArt.isRecycled());
+
+        int ringStyle = prefs.getProgressRingStyle();
+        boolean showRing = prefs.isProgressRingEnabled();
+        ring.setRingStyle(ringStyle);
 
         if (secondaryMode == IslandMode.MUSIC && data.mediaAlbumArt != null && !data.mediaAlbumArt.isRecycled()) {
             icon.setImageBitmap(data.mediaAlbumArt);
+            if (showRing) {
+                ring.setVisibility(VISIBLE);
+                ring.setRingColor(Color.parseColor("#DABDFE"));
+                float frac = data.mediaDurationMs > 0
+                        ? (data.mediaPositionMs / (float) data.mediaDurationMs)
+                        : 0.45f;
+                ring.setIndeterminate(false);
+                ring.setProgress(frac, true);
+            }
         } else if (secondaryMode == IslandMode.MUSIC) {
             icon.setImageResource(R.drawable.ic_music_note);
             icon.setColorFilter(Color.WHITE);
+            if (showRing) {
+                ring.setVisibility(VISIBLE);
+                ring.setRingColor(Color.parseColor("#DABDFE"));
+                ring.setIndeterminate(data.isMediaPlaying);
+            }
         } else if (secondaryMode == IslandMode.CALL) {
             icon.setImageResource(R.drawable.ic_call);
             icon.setColorFilter(Color.parseColor("#30D158"));
         } else if (secondaryMode == IslandMode.TIMER || secondaryMode == IslandMode.STOPWATCH) {
             icon.setImageResource(R.drawable.ic_timer);
             icon.setColorFilter(Color.parseColor("#FF9F0A"));
+            if (showRing) {
+                ring.setVisibility(VISIBLE);
+                ring.setRingColor(Color.parseColor("#FF9F0A"));
+                ring.setIndeterminate(false);
+                if (secondaryMode == IslandMode.TIMER && data.timerRemainingMs > 0) {
+                    trackedTimerMaxMs = Math.max(trackedTimerMaxMs, data.timerRemainingMs);
+                    ring.setProgress(data.timerRemainingMs / (float) trackedTimerMaxMs, true);
+                } else {
+                    ring.setProgress(((data.stopwatchElapsedMs % 60_000L) / 60_000f), false);
+                }
+            }
         } else if (secondaryMode == IslandMode.CHARGING || secondaryMode == IslandMode.CHARGING_COMPLETE) {
             icon.setImageResource(R.drawable.ic_bolt);
             icon.setColorFilter(Color.parseColor("#30D158"));
+            if (showRing) {
+                ring.setVisibility(VISIBLE);
+                ring.setRingColor(Color.parseColor("#30D158"));
+                ring.setIndeterminate(false);
+                ring.setProgress(data.batteryPercent / 100f, true);
+            }
         } else if (secondaryMode == IslandMode.NAVIGATION) {
             icon.setImageResource(R.drawable.ic_nav_straight);
             icon.setColorFilter(Color.WHITE);
         } else {
             icon.setImageResource(R.drawable.ic_notifications);
             icon.setColorFilter(Color.WHITE);
+        }
+
+        boolean newlyShown = onLeft ? !wasLeftVisible : !wasRightVisible;
+        if (newlyShown) {
+            animatorController.animateSecondaryReveal(container, pendingSecondarySeparation, onLeft);
         }
     }
 
@@ -1145,11 +1223,43 @@ public class DynamicIslandView extends FrameLayout {
         }
     }
 
+    private void applyCompactRoundedClip(boolean roundedBitmap) {
+        if (!roundedBitmap) {
+            compactLeftImage.setClipToOutline(false);
+            compactLeftImage.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+            return;
+        }
+        final float radiusPx = CutoutHelper.dpToPx(getContext(), 5);
+        compactLeftImage.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radiusPx);
+            }
+        });
+        compactLeftImage.setClipToOutline(true);
+    }
+
+    private void applySecondaryCircularClip(ImageView icon, boolean ovalClip) {
+        if (!ovalClip) {
+            icon.setClipToOutline(false);
+            icon.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+            return;
+        }
+        icon.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setOval(0, 0, view.getWidth(), view.getHeight());
+            }
+        });
+        icon.setClipToOutline(true);
+    }
+
     private void resetCompactSlots() {
         compactLeftWrapper.setVisibility(GONE);
         compactProgressRing.setVisibility(GONE);
         compactLeftImage.setVisibility(GONE);
         compactLeftImage.clearColorFilter();
+        applyCompactRoundedClip(false);
         compactLeftText.setVisibility(GONE);
         compactRightText.setVisibility(GONE);
         compactRightText.setMaxWidth(CutoutHelper.dpToPx(getContext(), 44));
@@ -1167,6 +1277,7 @@ public class DynamicIslandView extends FrameLayout {
         panelCharging.setVisibility(GONE);
         panelVolume.setVisibility(GONE);
         panelGenericInfo.setVisibility(GONE);
+        genericRightBadge.setVisibility(GONE);
         panelShortcuts.setVisibility(GONE);
         genericLiveProgress.setVisibility(GONE);
         genericActionRow.setVisibility(GONE);
@@ -1189,10 +1300,6 @@ public class DynamicIslandView extends FrameLayout {
 
     private void renderShortcutsMode() {
         animatorController.stopWaveformAnimation(compactWaveformBars);
-        compactLeftWrapper.setVisibility(VISIBLE);
-        compactLeftImage.setVisibility(VISIBLE);
-        compactLeftImage.setImageResource(R.drawable.ic_apps);
-        compactLeftImage.setColorFilter(Color.WHITE);
         panelShortcuts.setVisibility(VISIBLE);
     }
 
@@ -1240,10 +1347,12 @@ public class DynamicIslandView extends FrameLayout {
         compactLeftWrapper.setVisibility(VISIBLE);
         compactLeftImage.setVisibility(VISIBLE);
         if (data.mediaAlbumArt != null && !data.mediaAlbumArt.isRecycled()) {
+            applyCompactRoundedClip(true);
             compactLeftImage.setImageBitmap(data.mediaAlbumArt);
             musicAlbumArt.setImageBitmap(data.mediaAlbumArt);
             musicAlbumArt.setPadding(0, 0, 0, 0);
         } else {
+            applyCompactRoundedClip(false);
             compactLeftImage.setImageResource(R.drawable.ic_music_note);
             compactLeftImage.setColorFilter(Color.WHITE);
             musicAlbumArt.setImageResource(R.drawable.ic_music_note);
@@ -1361,6 +1470,18 @@ public class DynamicIslandView extends FrameLayout {
         compactLeftWrapper.setVisibility(VISIBLE);
         if (prefs.isProgressRingEnabled() && !done) {
             compactProgressRing.setVisibility(VISIBLE);
+            compactProgressRing.setRingStyle(prefs.getProgressRingStyle());
+            compactProgressRing.setRingColor(amber);
+            if (!isStopwatch && data.timerRemainingMs > 0) {
+                trackedTimerMaxMs = Math.max(trackedTimerMaxMs, data.timerRemainingMs);
+                compactProgressRing.setIndeterminate(false);
+                compactProgressRing.setProgress(data.timerRemainingMs / (float) trackedTimerMaxMs, true);
+            } else {
+                compactProgressRing.setIndeterminate(false);
+                compactProgressRing.setProgress((data.stopwatchElapsedMs % 60_000L) / 60_000f, false);
+            }
+        } else {
+            trackedTimerMaxMs = 60_000L;
         }
         compactLeftImage.setVisibility(VISIBLE);
         compactLeftImage.setImageResource(isStopwatch ? R.drawable.ic_stopwatch : R.drawable.ic_timer);
@@ -1533,11 +1654,19 @@ public class DynamicIslandView extends FrameLayout {
         compactLeftWrapper.setVisibility(VISIBLE);
         if (prefs.isProgressRingEnabled() && (live.progressMax > 0 || live.progressIndeterminate)) {
             compactProgressRing.setVisibility(VISIBLE);
+            compactProgressRing.setRingStyle(prefs.getProgressRingStyle());
+            compactProgressRing.setRingColor(Color.parseColor("#B59CFF"));
+            compactProgressRing.setIndeterminate(live.progressIndeterminate);
+            if (live.progressMax > 0) {
+                compactProgressRing.setProgress(live.progress / (float) live.progressMax, true);
+            }
         }
         compactLeftImage.setVisibility(VISIBLE);
         if (live.appIcon != null && !live.appIcon.isRecycled()) {
+            applyCompactRoundedClip(true);
             compactLeftImage.setImageBitmap(live.appIcon);
         } else {
+            applyCompactRoundedClip(false);
             compactLeftImage.setImageResource(R.drawable.ic_notifications);
         }
         String rightLabel = live.progressMax > 0
@@ -1564,6 +1693,11 @@ public class DynamicIslandView extends FrameLayout {
             if (live.progressMax > 0) {
                 genericLiveProgress.setMax(live.progressMax);
                 genericLiveProgress.setProgress(live.progress);
+                genericRightBadge.setVisibility(VISIBLE);
+                genericRightRing.setRingStyle(prefs.getProgressRingStyle());
+                genericRightRing.setRingColor(Color.parseColor("#9D86FF"));
+                genericRightRing.setIndeterminate(false);
+                genericRightRing.setProgress(live.progress / (float) live.progressMax, true);
             }
         }
         genericActionRow.setVisibility(live.contentIntent != null ? VISIBLE : GONE);
@@ -1581,6 +1715,7 @@ public class DynamicIslandView extends FrameLayout {
         compactLeftWrapper.setVisibility(VISIBLE);
         compactLeftImage.setVisibility(VISIBLE);
         if (notif.appIcon != null && !notif.appIcon.isRecycled()) {
+            applyCompactRoundedClip(true);
             compactLeftImage.setImageBitmap(notif.appIcon);
             genericLeftIcon.setImageBitmap(notif.appIcon);
             genericLeftIcon.setPadding(0, 0, 0, 0);

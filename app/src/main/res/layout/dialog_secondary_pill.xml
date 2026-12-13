@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matches Reference Screenshot 5 (Secondary pill & progress ring editor) -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/dynaBg"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Secondary pill"
+                android:textColor="?attr/dynaTextPrimary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSheetSecReset"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:text="Reset"
+                android:textSize="12sp"
+                app:strokeColor="?attr/dynaOutline" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Show a second alert in a small circle next to the island"
+            android:textColor="?attr/dynaTextSecondary"
+            android:textSize="12.5sp" />
+
+        <!-- Live Top Preview -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="108dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_behavior_glow_header">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|top"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:text="10:21"
+                android:textColor="#DAD2E4"
+                android:textSize="11sp" />
+
+            <LinearLayout
+                android:id="@+id/previewSecRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal|top"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/previewSecCircleLeft"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_island_pill">
+
+                    <com.dynapulse.island.ui.island.CircularRingView
+                        android:id="@+id/previewSecRingLeft"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_bolt"
+                        app:tint="@color/dyna_emerald" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="112dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_island_pill"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_music_note"
+                        app:tint="#FFFFFF" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <View
+                        android:layout_width="2dp"
+                        android:layout_height="8dp"
+                        android:layout_marginEnd="2dp"
+                        android:background="@drawable/bg_wf_bar_white" />
+
+                    <View
+                        android:layout_width="2dp"
+                        android:layout_height="12dp"
+                        android:layout_marginEnd="2dp"
+                        android:background="@drawable/bg_wf_bar_white" />
+
+                    <View
+                        android:layout_width="2dp"
+                        android:layout_height="9dp"
+                        android:background="@drawable/bg_wf_bar_white" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/previewSecCircleRight"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_island_pill"
+                    android:visibility="gone">
+
+                    <com.dynapulse.island.ui.island.CircularRingView
+                        android:id="@+id/previewSecRingRight"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_bolt"
+                        app:tint="@color/dyna_emerald" />
+                </FrameLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Show Secondary Pill Switch Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Show secondary pill"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Second live update gets its own circle"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swSheetSecondaryPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08"
+            android:text="PROGRESS RING"
+            android:textColor="?attr/dynaTextSecondary"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Show progress as ring"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Alerts draw completion arcs around the circle"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swSheetProgressRing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08"
+            android:text="STYLE"
+            android:textColor="?attr/dynaTextSecondary"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <FrameLayout
+                android:id="@+id/ringStyle0"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="10dp"
+                android:padding="10dp">
+
+                <com.dynapulse.island.ui.island.CircularRingView
+                    android:id="@+id/ringSample0"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/ringStyle1"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="10dp"
+                android:padding="10dp">
+
+                <com.dynapulse.island.ui.island.CircularRingView
+                    android:id="@+id/ringSample1"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/ringStyle2"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="10dp"
+                android:padding="10dp">
+
+                <com.dynapulse.island.ui.island.CircularRingView
+                    android:id="@+id/ringSample2"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/ringStyle3"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:padding="10dp">
+
+                <com.dynapulse.island.ui.island.CircularRingView
+                    android:id="@+id/ringSample3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08"
+            android:text="SEPARATION"
+            android:textColor="?attr/dynaTextSecondary"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgSheetSeparation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:padding="8dp">
+
+            <RadioButton
+                android:id="@+id/rbSepTeardrop"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Teardrop (organic pull)"
+                android:textColor="?attr/dynaTextPrimary" />
+
+            <RadioButton
+                android:id="@+id/rbSepPop"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Pop (spring scale)"
+                android:textColor="?attr/dynaTextPrimary" />
+
+            <RadioButton
+                android:id="@+id/rbSepSlide"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Slide (clean horizontal glide)"
+                android:textColor="?attr/dynaTextPrimary" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08"
+            android:text="PLACEMENT"
+            android:textColor="?attr/dynaTextSecondary"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/toggleSheetSide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSheetSideLeft"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:text="Left" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSheetSideRight"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:text="Right" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

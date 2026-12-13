@@ -6,4 +6,7 @@
     <attr name="dynaOutline" format="color" />
     <attr name="dynaTextPrimary" format="color" />
     <attr name="dynaTextSecondary" format="color" />
+    <attr name="dynaAccent" format="color" />
+    <attr name="dynaOnAccent" format="color" />
+    <attr name="dynaAccentContainer" format="color" />
 </resources>

@@ -5,7 +5,10 @@
     <style name="Theme.DynaPulse.Light" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/dyna_accent_dark</item>
         <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/light_accent_container</item>
         <item name="colorSecondary">@color/dyna_emerald</item>
+        <item name="colorSecondaryContainer">@color/dyna_accent_dark</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
         <item name="colorSurface">@color/light_surface</item>
         <item name="colorOnSurface">@color/light_text_primary</item>
         <item name="android:windowBackground">@color/light_bg</item>
@@ -18,12 +21,18 @@
         <item name="dynaOutline">@color/light_outline</item>
         <item name="dynaTextPrimary">@color/light_text_primary</item>
         <item name="dynaTextSecondary">@color/light_text_secondary</item>
+        <item name="dynaAccent">@color/dyna_accent_dark</item>
+        <item name="dynaOnAccent">#FFFFFF</item>
+        <item name="dynaAccentContainer">@color/light_accent_container</item>
     </style>
 
     <style name="Theme.DynaPulse.Dark" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/dyna_accent</item>
-        <item name="colorOnPrimary">#04131F</item>
+        <item name="colorOnPrimary">@color/dark_on_accent</item>
+        <item name="colorPrimaryContainer">@color/dark_accent_container</item>
         <item name="colorSecondary">@color/dyna_emerald</item>
+        <item name="colorSecondaryContainer">@color/dyna_accent</item>
+        <item name="colorOnSecondaryContainer">@color/dark_on_accent</item>
         <item name="colorSurface">@color/dark_surface</item>
         <item name="colorOnSurface">@color/dark_text_primary</item>
         <item name="android:windowBackground">@color/dark_bg</item>
@@ -36,6 +45,9 @@
         <item name="dynaOutline">@color/dark_outline</item>
         <item name="dynaTextPrimary">@color/dark_text_primary</item>
         <item name="dynaTextSecondary">@color/dark_text_secondary</item>
+        <item name="dynaAccent">@color/dyna_accent</item>
+        <item name="dynaOnAccent">@color/dark_on_accent</item>
+        <item name="dynaAccentContainer">@color/dark_accent_container</item>
     </style>
 
     <style name="Theme.DynaPulse.Amoled" parent="Theme.DynaPulse.Dark">
@@ -49,8 +61,93 @@
         <item name="dynaOutline">@color/amoled_outline</item>
     </style>
 
+    <!-- App Theme Swatch Overlays (Matches Settings 4-Quadrant Palette Grid) -->
+    <style name="ThemeOverlay.DynaPulse.Teal" parent="">
+        <item name="colorPrimary">#80E5D3</item>
+        <item name="colorOnPrimary">#003830</item>
+        <item name="colorSecondaryContainer">#80E5D3</item>
+        <item name="colorOnSecondaryContainer">#003830</item>
+        <item name="dynaAccent">#80E5D3</item>
+        <item name="dynaOnAccent">#003830</item>
+        <item name="dynaAccentContainer">#1C443D</item>
+        <item name="dynaBg">#0E1514</item>
+        <item name="dynaSurface">#172220</item>
+        <item name="dynaSurfaceVariant">#21302D</item>
+        <item name="dynaOutline">#2E403C</item>
+    </style>
+
+    <style name="ThemeOverlay.DynaPulse.Rose" parent="">
+        <item name="colorPrimary">#FFB4A9</item>
+        <item name="colorOnPrimary">#5C1914</item>
+        <item name="colorSecondaryContainer">#FFB4A9</item>
+        <item name="colorOnSecondaryContainer">#5C1914</item>
+        <item name="dynaAccent">#FFB4A9</item>
+        <item name="dynaOnAccent">#5C1914</item>
+        <item name="dynaAccentContainer">#4B2623</item>
+        <item name="dynaBg">#180F0F</item>
+        <item name="dynaSurface">#261919</item>
+        <item name="dynaSurfaceVariant">#332222</item>
+        <item name="dynaOutline">#432F2F</item>
+    </style>
+
+    <style name="ThemeOverlay.DynaPulse.Gold" parent="">
+        <item name="colorPrimary">#F3C87B</item>
+        <item name="colorOnPrimary">#422C00</item>
+        <item name="colorSecondaryContainer">#F3C87B</item>
+        <item name="colorOnSecondaryContainer">#422C00</item>
+        <item name="dynaAccent">#F3C87B</item>
+        <item name="dynaOnAccent">#422C00</item>
+        <item name="dynaAccentContainer">#46381D</item>
+        <item name="dynaBg">#16120B</item>
+        <item name="dynaSurface">#241D13</item>
+        <item name="dynaSurfaceVariant">#30271A</item>
+        <item name="dynaOutline">#403525</item>
+    </style>
+
+    <style name="ThemeOverlay.DynaPulse.Blue" parent="">
+        <item name="colorPrimary">#A8C7FA</item>
+        <item name="colorOnPrimary">#0A3066</item>
+        <item name="colorSecondaryContainer">#A8C7FA</item>
+        <item name="colorOnSecondaryContainer">#0A3066</item>
+        <item name="dynaAccent">#A8C7FA</item>
+        <item name="dynaOnAccent">#0A3066</item>
+        <item name="dynaAccentContainer">#243A59</item>
+        <item name="dynaBg">#0E131A</item>
+        <item name="dynaSurface">#18202B</item>
+        <item name="dynaSurfaceVariant">#212C3B</item>
+        <item name="dynaOutline">#2E3C4F</item>
+    </style>
+
+    <style name="ThemeOverlay.DynaPulse.Sage" parent="">
+        <item name="colorPrimary">#B8D688</item>
+        <item name="colorOnPrimary">#25370B</item>
+        <item name="colorSecondaryContainer">#B8D688</item>
+        <item name="colorOnSecondaryContainer">#25370B</item>
+        <item name="dynaAccent">#B8D688</item>
+        <item name="dynaOnAccent">#25370B</item>
+        <item name="dynaAccentContainer">#32431E</item>
+        <item name="dynaBg">#11160E</item>
+        <item name="dynaSurface">#1B2316</item>
+        <item name="dynaSurfaceVariant">#25301F</item>
+        <item name="dynaOutline">#34412D</item>
+    </style>
+
+    <style name="ThemeOverlay.DynaPulse.Mono" parent="">
+        <item name="colorPrimary">#E2E2E6</item>
+        <item name="colorOnPrimary">#232326</item>
+        <item name="colorSecondaryContainer">#E2E2E6</item>
+        <item name="colorOnSecondaryContainer">#232326</item>
+        <item name="dynaAccent">#E2E2E6</item>
+        <item name="dynaOnAccent">#232326</item>
+        <item name="dynaAccentContainer">#3B3B40</item>
+        <item name="dynaBg">#111113</item>
+        <item name="dynaSurface">#1D1D20</item>
+        <item name="dynaSurfaceVariant">#28282C</item>
+        <item name="dynaOutline">#37373D</item>
+    </style>
+
     <style name="Theme.DynaPulse.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/amoled_bg</item>
+        <item name="windowSplashScreenBackground">@color/dark_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.DynaPulse.Dark</item>
     </style>

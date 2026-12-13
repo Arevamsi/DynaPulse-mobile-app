@@ -5,15 +5,16 @@
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:paddingStart="16dp"
-    android:paddingTop="12dp"
+    android:paddingTop="14dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="96dp">
+    android:paddingBottom="102dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,266 +28,595 @@
                 android:fontFamily="sans-serif-medium"
                 android:text="Behavior"
                 android:textColor="?attr/dynaTextPrimary"
-                android:textSize="26sp" />
+                android:textSize="28sp"
+                android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnResetGestures"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Reset gestures" />
+                android:layout_height="38dp"
+                android:text="Reset gestures"
+                android:textColor="?attr/dynaTextPrimary"
+                android:textSize="12sp"
+                app:strokeColor="?attr/dynaOutline" />
         </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.08"
             android:text="TOUCH &amp; GESTURES"
             android:textColor="?attr/dynaTextSecondary"
-            android:textSize="11sp" />
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="What each touch does on the collapsed island (all actions unlocked)."
+            android:text="What each touch does on the collapsed island"
             android:textColor="?attr/dynaTextSecondary"
             android:textSize="12sp" />
 
-        <com.google.android.material.card.MaterialCardView
+        <!-- Integrated Preview Glow Header (Matches Screenshot 3) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardBackgroundColor="?attr/dynaSurface"
-            app:cardCornerRadius="22dp"
-            app:strokeColor="?attr/dynaOutline"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_behavior_glow_header"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="14dp"
+            android:paddingBottom="18dp">
+
+            <TextView
+                android:id="@+id/txtBehaviorPreviewLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="Tap"
+                android:textColor="?attr/dynaTextSecondary"
+                android:textSize="12sp" />
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="14dp">
+                android:layout_width="136dp"
+                android:layout_height="38dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_island_pill"
+                android:elevation="6dp"
+                android:gravity="center_vertical"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp">
 
-                <!-- Tap -->
-                <LinearLayout
-                    android:id="@+id/rowGestureTap"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_music_note"
+                    app:tint="#FFFFFF" />
 
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Tap"
-                        android:textColor="?attr/dynaTextPrimary"
-                        android:textSize="15sp" />
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
 
-                    <TextView
-                        android:id="@+id/valGestureTap"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/dyna_accent"
-                        android:textSize="13sp" />
-                </LinearLayout>
+                <View
+                    android:layout_width="2.5dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:background="@drawable/bg_wf_bar_white" />
 
-                <!-- Double Tap -->
-                <LinearLayout
-                    android:id="@+id/rowGestureDoubleTap"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
+                <View
+                    android:layout_width="2.5dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:background="@drawable/bg_wf_bar_white" />
 
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Double tap"
-                        android:textColor="?attr/dynaTextPrimary"
-                        android:textSize="15sp" />
+                <View
+                    android:layout_width="2.5dp"
+                    android:layout_height="11dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:background="@drawable/bg_wf_bar_white" />
 
-                    <TextView
-                        android:id="@+id/valGestureDoubleTap"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/dyna_accent"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <!-- Long Press -->
-                <LinearLayout
-                    android:id="@+id/rowGestureLongPress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Long press"
-                        android:textColor="?attr/dynaTextPrimary"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:id="@+id/valGestureLongPress"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/dyna_accent"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <!-- Swipe Left -->
-                <LinearLayout
-                    android:id="@+id/rowGestureSwipeLeft"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Swipe left"
-                        android:textColor="?attr/dynaTextPrimary"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:id="@+id/valGestureSwipeLeft"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/dyna_accent"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <!-- Swipe Right -->
-                <LinearLayout
-                    android:id="@+id/rowGestureSwipeRight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Swipe right"
-                        android:textColor="?attr/dynaTextPrimary"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:id="@+id/valGestureSwipeRight"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/dyna_accent"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <!-- Swipe Down -->
-                <LinearLayout
-                    android:id="@+id/rowGestureSwipeDown"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Swipe down"
-                        android:textColor="?attr/dynaTextPrimary"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:id="@+id/valGestureSwipeDown"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/dyna_accent"
-                        android:textSize="13sp" />
-                </LinearLayout>
+                <View
+                    android:layout_width="2.5dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/bg_wf_bar_white" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
+        <!-- Segmented Gesture Rows -->
+        <!-- 1. Tap -->
+        <LinearLayout
+            android:id="@+id/rowGestureTap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_touch"
+                app:tint="?attr/dynaTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Tap"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/valGestureTap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_chip_dark"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- 2. Double tap -->
+        <LinearLayout
+            android:id="@+id/rowGestureDoubleTap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_touch"
+                app:tint="?attr/dynaTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Double tap"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/valGestureDoubleTap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_chip_dark"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- 3. Long press -->
+        <LinearLayout
+            android:id="@+id/rowGestureLongPress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_touch"
+                app:tint="?attr/dynaTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Long press"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/valGestureLongPress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_chip_dark"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- 4. Swipe left -->
+        <LinearLayout
+            android:id="@+id/rowGestureSwipeLeft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_nav_left"
+                app:tint="?attr/dynaTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Swipe left"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/valGestureSwipeLeft"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_chip_dark"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- 5. Swipe right -->
+        <LinearLayout
+            android:id="@+id/rowGestureSwipeRight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_nav_right"
+                app:tint="?attr/dynaTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Swipe right"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/valGestureSwipeRight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_chip_dark"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- 6. Swipe down (Bottom of Gesture Group) -->
+        <LinearLayout
+            android:id="@+id/rowGestureSwipeDown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_bot"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:rotation="180"
+                android:src="@drawable/ic_nav_straight"
+                app:tint="?attr/dynaTextSecondary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Swipe down"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/valGestureSwipeDown"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_chip_dark"
+                    android:paddingStart="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- FEEL SECTION -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.08"
-            android:text="FEEL &amp; PRIVACY"
+            android:text="FEEL"
             android:textColor="?attr/dynaTextSecondary"
-            android:textSize="11sp" />
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            app:cardBackgroundColor="?attr/dynaSurface"
-            app:cardCornerRadius="22dp"
-            app:strokeColor="?attr/dynaOutline"
-            app:strokeWidth="1dp">
+            android:background="@drawable/bg_m3_group_top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
 
             <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Haptic on gesture"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Short tick when a gesture fires"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swBehaviorHaptic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Require unlock"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Block gestures on the lock screen"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swBehaviorRequireUnlock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="4dp">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swBehaviorAutoExpand"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="14dp">
+                android:text="Auto-expand on important alerts"
+                android:textColor="?attr/dynaTextPrimary" />
+        </LinearLayout>
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swBehaviorHaptic"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Haptic on gesture"
-                    android:textColor="?attr/dynaTextPrimary" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_bot"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="4dp">
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swBehaviorRequireUnlock"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Require unlock (block gestures on lock screen)"
-                    android:textColor="?attr/dynaTextPrimary" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swBehaviorHideSensitive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Hide sensitive content on lock screen"
+                android:textColor="?attr/dynaTextPrimary" />
+        </LinearLayout>
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swBehaviorAutoExpand"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Auto-expand on new events"
-                    android:textColor="?attr/dynaTextPrimary" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swBehaviorHideSensitive"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Hide sensitive notification content when locked"
-                    android:textColor="?attr/dynaTextPrimary" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

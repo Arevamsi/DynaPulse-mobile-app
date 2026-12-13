@@ -4,7 +4,7 @@
     android:id="@+id/islandOuterWrapper"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
+    android:gravity="top|center_horizontal"
     android:orientation="horizontal">
 
     <!-- SECONDARY PILL (LEFT) -->
@@ -18,6 +18,12 @@
         android:focusable="false"
         android:visibility="gone">
 
+        <com.dynapulse.island.ui.island.CircularRingView
+            android:id="@+id/secondaryLeftRing"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
         <ImageView
             android:id="@+id/secondaryLeftIcon"
             android:layout_width="18dp"
@@ -30,9 +36,8 @@
     <!-- MAIN DYNAMIC ISLAND PILL -->
     <FrameLayout
         android:id="@+id/islandRootPill"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
+        android:layout_width="84dp"
+        android:layout_height="36dp"
         android:background="@drawable/bg_island_pill"
         android:clickable="true"
         android:clipChildren="true"
@@ -55,13 +60,10 @@
                 android:layout_height="22dp"
                 android:visibility="gone">
 
-                <ProgressBar
+                <com.dynapulse.island.ui.island.CircularRingView
                     android:id="@+id/compactProgressRing"
-                    style="?android:attr/progressBarStyleSmall"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:indeterminate="false"
-                    android:indeterminateTint="#FF9F0A"
                     android:visibility="gone" />
 
                 <ImageView
@@ -130,41 +132,41 @@
                     android:layout_width="2dp"
                     android:layout_height="7dp"
                     android:layout_marginEnd="1.5dp"
-                    android:background="#FFFFFF" />
+                    android:background="@drawable/bg_wf_bar_white" />
 
                 <View
                     android:id="@+id/wfBar2"
                     android:layout_width="2dp"
                     android:layout_height="12dp"
                     android:layout_marginEnd="1.5dp"
-                    android:background="#FFCC80" />
+                    android:background="@drawable/bg_wf_bar_warm" />
 
                 <View
                     android:id="@+id/wfBar3"
                     android:layout_width="2dp"
                     android:layout_height="14dp"
                     android:layout_marginEnd="1.5dp"
-                    android:background="#FFFFFF" />
+                    android:background="@drawable/bg_wf_bar_white" />
 
                 <View
                     android:id="@+id/wfBar4"
                     android:layout_width="2dp"
                     android:layout_height="10dp"
                     android:layout_marginEnd="1.5dp"
-                    android:background="#FFCC80" />
+                    android:background="@drawable/bg_wf_bar_warm" />
 
                 <View
                     android:id="@+id/wfBar5"
                     android:layout_width="2dp"
                     android:layout_height="13dp"
                     android:layout_marginEnd="1.5dp"
-                    android:background="#FFFFFF" />
+                    android:background="@drawable/bg_wf_bar_white" />
 
                 <View
                     android:id="@+id/wfBar6"
                     android:layout_width="2dp"
                     android:layout_height="8dp"
-                    android:background="#FFFFFF" />
+                    android:background="@drawable/bg_wf_bar_white" />
             </LinearLayout>
         </LinearLayout>
 
@@ -182,10 +184,10 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="vertical"
-                android:paddingStart="18dp"
-                android:paddingTop="14dp"
-                android:paddingEnd="18dp"
-                android:paddingBottom="14dp">
+                android:paddingStart="20dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="16dp">
 
                 <!-- Contextual Multi-Activity / Quick Actions Bar -->
                 <LinearLayout
@@ -246,10 +248,10 @@
                         android:orientation="horizontal">
 
                         <androidx.cardview.widget.CardView
-                            android:layout_width="52dp"
-                            android:layout_height="52dp"
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
                             app:cardBackgroundColor="#1C1C1E"
-                            app:cardCornerRadius="12dp"
+                            app:cardCornerRadius="13dp"
                             app:cardElevation="0dp">
 
                             <ImageView
@@ -264,7 +266,7 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="14dp"
                             android:layout_marginEnd="10dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
@@ -277,7 +279,7 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
                                 android:textColor="#FFFFFF"
-                                android:textSize="15sp" />
+                                android:textSize="16sp" />
 
                             <TextView
                                 android:id="@+id/musicArtist"
@@ -287,13 +289,13 @@
                                 android:ellipsize="end"
                                 android:maxLines="1"
                                 android:textColor="#98989D"
-                                android:textSize="13sp" />
+                                android:textSize="13.5sp" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/musicExpandedWaveform"
                             android:layout_width="wrap_content"
-                            android:layout_height="18dp"
+                            android:layout_height="20dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -301,78 +303,82 @@
                                 android:id="@+id/exWf1"
                                 android:layout_width="2.5dp"
                                 android:layout_height="8dp"
-                                android:layout_marginEnd="2dp"
-                                android:background="#E5E5EA" />
+                                android:layout_marginEnd="2.5dp"
+                                android:background="@drawable/bg_wf_bar_white" />
 
                             <View
                                 android:id="@+id/exWf2"
                                 android:layout_width="2.5dp"
-                                android:layout_height="15dp"
-                                android:layout_marginEnd="2dp"
-                                android:background="#E5E5EA" />
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="2.5dp"
+                                android:background="@drawable/bg_wf_bar_white" />
 
                             <View
                                 android:id="@+id/exWf3"
                                 android:layout_width="2.5dp"
-                                android:layout_height="18dp"
-                                android:layout_marginEnd="2dp"
-                                android:background="#E5E5EA" />
+                                android:layout_height="20dp"
+                                android:layout_marginEnd="2.5dp"
+                                android:background="@drawable/bg_wf_bar_white" />
 
                             <View
                                 android:id="@+id/exWf4"
                                 android:layout_width="2.5dp"
-                                android:layout_height="12dp"
-                                android:layout_marginEnd="2dp"
-                                android:background="#E5E5EA" />
+                                android:layout_height="13dp"
+                                android:layout_marginEnd="2.5dp"
+                                android:background="@drawable/bg_wf_bar_white" />
 
                             <View
                                 android:id="@+id/exWf5"
                                 android:layout_width="2.5dp"
                                 android:layout_height="7dp"
-                                android:background="#E5E5EA" />
+                                android:background="@drawable/bg_wf_bar_white" />
                         </LinearLayout>
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="14dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             android:id="@+id/musicElapsed"
-                            android:layout_width="40dp"
+                            android:layout_width="38dp"
                             android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
                             android:text="0:00"
                             android:textColor="#8E8E93"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
 
                         <SeekBar
                             android:id="@+id/musicSeekBar"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="18dp"
                             android:layout_weight="1"
                             android:max="1000"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
                             android:progress="0"
-                            android:progressBackgroundTint="#3A3A3C"
-                            android:progressTint="#FFFFFF"
-                            android:thumbTint="#FFFFFF" />
+                            android:progressDrawable="@drawable/bg_music_scrubber"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/thumb_music_scrubber" />
 
                         <TextView
                             android:id="@+id/musicRemaining"
                             android:layout_width="44dp"
                             android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
                             android:gravity="end"
                             android:text="-0:00"
                             android:textColor="#8E8E93"
-                            android:textSize="11sp" />
+                            android:textSize="11.5sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -389,8 +395,8 @@
 
                             <ImageButton
                                 android:id="@+id/btnMusicPrev"
-                                android:layout_width="44dp"
-                                android:layout_height="38dp"
+                                android:layout_width="46dp"
+                                android:layout_height="40dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/app_name"
                                 android:padding="6dp"
@@ -398,10 +404,10 @@
 
                             <ImageButton
                                 android:id="@+id/btnMusicPlayPause"
-                                android:layout_width="52dp"
-                                android:layout_height="40dp"
-                                android:layout_marginStart="20dp"
-                                android:layout_marginEnd="20dp"
+                                android:layout_width="56dp"
+                                android:layout_height="42dp"
+                                android:layout_marginStart="22dp"
+                                android:layout_marginEnd="22dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/app_name"
                                 android:padding="4dp"
@@ -409,8 +415,8 @@
 
                             <ImageButton
                                 android:id="@+id/btnMusicNext"
-                                android:layout_width="44dp"
-                                android:layout_height="38dp"
+                                android:layout_width="46dp"
+                                android:layout_height="40dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/app_name"
                                 android:padding="6dp"
@@ -423,9 +429,9 @@
                             android:layout_height="34dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="@string/island_open_app"
-                            android:padding="6dp"
+                            android:padding="7dp"
                             android:src="@drawable/ic_open_in_new"
-                            app:tint="#AEAEB2" />
+                            app:tint="#8E8E93" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -439,10 +445,10 @@
                     android:visibility="gone">
 
                     <androidx.cardview.widget.CardView
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         app:cardBackgroundColor="#1C1C1E"
-                        app:cardCornerRadius="23dp"
+                        app:cardCornerRadius="24dp"
                         app:cardElevation="0dp">
 
                         <ImageView
@@ -450,7 +456,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="@string/app_name"
-                            android:padding="10dp"
+                            android:padding="11dp"
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_call" />
                     </androidx.cardview.widget.CardView>
@@ -459,7 +465,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="10dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -479,26 +485,26 @@
                             android:fontFamily="sans-serif-medium"
                             android:maxLines="1"
                             android:textColor="#FFFFFF"
-                            android:textSize="16sp" />
+                            android:textSize="16.5sp" />
                     </LinearLayout>
 
                     <ImageButton
                         android:id="@+id/btnCallDecline"
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:background="@drawable/bg_circle_red"
                         android:contentDescription="@string/app_name"
-                        android:padding="10dp"
+                        android:padding="11dp"
                         android:src="@drawable/ic_call_end" />
 
                     <ImageButton
                         android:id="@+id/btnCallAnswer"
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="10dp"
                         android:background="@drawable/bg_circle_green"
                         android:contentDescription="@string/app_name"
-                        android:padding="10dp"
+                        android:padding="11dp"
                         android:src="@drawable/ic_call" />
                 </LinearLayout>
 
@@ -609,7 +615,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
-                            android:layout_marginBottom="3dp"
+                            android:layout_marginBottom="4dp"
                             android:text="Timer"
                             android:textColor="#FF9F0A"
                             android:textSize="13sp" />
@@ -619,10 +625,11 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-light"
+                            android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:text="0:00"
                             android:textColor="#FF9F0A"
-                            android:textSize="28sp" />
+                            android:textSize="30sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -663,11 +670,12 @@
                         android:id="@+id/chargingPercentText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
+                        android:layout_marginEnd="8dp"
                         android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
                         android:text="75%"
                         android:textColor="#30D158"
-                        android:textSize="18sp" />
+                        android:textSize="21sp" />
 
                     <ImageView
                         android:id="@+id/chargingIcon"
@@ -956,10 +964,10 @@
                         android:orientation="horizontal">
 
                         <androidx.cardview.widget.CardView
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
                             app:cardBackgroundColor="#1C1C1E"
-                            app:cardCornerRadius="10dp"
+                            app:cardCornerRadius="12dp"
                             app:cardElevation="0dp">
 
                             <ImageView
@@ -967,7 +975,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:contentDescription="@string/app_name"
-                                android:padding="6dp"
+                                android:padding="7dp"
                                 android:scaleType="centerCrop"
                                 android:src="@drawable/ic_notifications" />
                         </androidx.cardview.widget.CardView>
@@ -975,7 +983,7 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="13dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -985,28 +993,51 @@
                                 android:layout_height="wrap_content"
                                 android:maxLines="1"
                                 android:textColor="#8E8E93"
-                                android:textSize="11sp" />
+                                android:textSize="11.5sp" />
 
                             <TextView
                                 android:id="@+id/genericTitle"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
                                 android:ellipsize="end"
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
                                 android:textColor="#FFFFFF"
-                                android:textSize="14sp" />
+                                android:textSize="15sp" />
 
                             <TextView
                                 android:id="@+id/genericBody"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="1dp"
+                                android:layout_marginTop="2dp"
                                 android:ellipsize="end"
                                 android:maxLines="2"
                                 android:textColor="#AEAEB2"
-                                android:textSize="12sp" />
+                                android:textSize="12.5sp" />
                         </LinearLayout>
+
+                        <FrameLayout
+                            android:id="@+id/genericRightBadge"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:layout_marginStart="10dp"
+                            android:visibility="gone">
+
+                            <com.dynapulse.island.ui.island.CircularRingView
+                                android:id="@+id/genericRightRing"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent" />
+
+                            <ImageView
+                                android:id="@+id/genericRightArrow"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/app_name"
+                                android:src="@drawable/ic_nav_straight"
+                                app:tint="#FFFFFF" />
+                        </FrameLayout>
                     </LinearLayout>
 
                     <ProgressBar
@@ -1014,16 +1045,15 @@
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="match_parent"
                         android:layout_height="4dp"
-                        android:layout_marginTop="8dp"
-                        android:progressBackgroundTint="#2C2C2E"
-                        android:progressTint="#FFFFFF"
+                        android:layout_marginTop="10dp"
+                        android:progressDrawable="@drawable/bg_live_progress"
                         android:visibility="gone" />
 
                     <LinearLayout
                         android:id="@+id/genericActionRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="10dp"
                         android:gravity="end|center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">
@@ -1031,11 +1061,11 @@
                         <TextView
                             android:id="@+id/btnGenericDismiss"
                             android:layout_width="wrap_content"
-                            android:layout_height="28dp"
+                            android:layout_height="29dp"
                             android:background="@drawable/bg_island_badge"
                             android:gravity="center"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
                             android:text="@string/island_dismiss"
                             android:textColor="#AEAEB2"
                             android:textSize="12sp" />
@@ -1043,12 +1073,12 @@
                         <TextView
                             android:id="@+id/btnGenericOpen"
                             android:layout_width="wrap_content"
-                            android:layout_height="28dp"
+                            android:layout_height="29dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/bg_island_badge"
                             android:gravity="center"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
                             android:text="@string/island_open_app"
                             android:textColor="#FFFFFF"
                             android:textSize="12sp"
@@ -1095,6 +1125,12 @@
         android:clickable="true"
         android:focusable="false"
         android:visibility="gone">
+
+        <com.dynapulse.island.ui.island.CircularRingView
+            android:id="@+id/secondaryRightRing"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/secondaryRightIcon"

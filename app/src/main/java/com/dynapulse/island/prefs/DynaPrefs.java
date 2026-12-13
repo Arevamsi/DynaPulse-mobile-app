@@ -57,6 +57,7 @@ public final class DynaPrefs {
     // Secondary Pill & Progress Ring
     public static final String KEY_SECONDARY_PILL = "secondary_pill_enabled";
     public static final String KEY_PROGRESS_RING = "progress_ring_enabled";
+    public static final String KEY_PROGRESS_RING_STYLE = "progress_ring_style";
     public static final String KEY_SECONDARY_SEPARATION = "secondary_separation";
     public static final String KEY_SECONDARY_SIDE = "secondary_side";
 
@@ -148,7 +149,7 @@ public final class DynaPrefs {
     public static final float DEFAULT_ANIM_SPEED = 1.0f;
 
     private static final String KEY_PREF_SCHEMA = "pref_schema_version";
-    private static final int CURRENT_PREF_SCHEMA = 2;
+    private static final int CURRENT_PREF_SCHEMA = 3;
 
     private final SharedPreferences prefs;
 
@@ -176,6 +177,16 @@ public final class DynaPrefs {
             }
             if ("right".equals(prefs.getString(KEY_SECONDARY_SIDE, "right"))) {
                 editor.putString(KEY_SECONDARY_SIDE, "left");
+            }
+        }
+        if (schema < 3) {
+            // Default to the Shima-inspired Plum/Lavender palette unless the user later enables wallpaper Dynamic Color
+            editor.putBoolean(KEY_DYNAMIC_THEME, false);
+            if ("indigo".equals(prefs.getString(KEY_ACCENT_PALETTE, "indigo"))) {
+                editor.putString(KEY_ACCENT_PALETTE, "plum");
+            }
+            if ("pop".equals(prefs.getString(KEY_SECONDARY_SEPARATION, "pop"))) {
+                editor.putString(KEY_SECONDARY_SEPARATION, "teardrop");
             }
         }
         editor.putInt(KEY_PREF_SCHEMA, CURRENT_PREF_SCHEMA).apply();
@@ -408,8 +419,16 @@ public final class DynaPrefs {
         prefs.edit().putBoolean(KEY_PROGRESS_RING, enabled).apply();
     }
 
+    public int getProgressRingStyle() {
+        return clamp(prefs.getInt(KEY_PROGRESS_RING_STYLE, 0), 0, 3);
+    }
+
+    public void setProgressRingStyle(int style) {
+        prefs.edit().putInt(KEY_PROGRESS_RING_STYLE, clamp(style, 0, 3)).apply();
+    }
+
     public String getSecondarySeparation() {
-        return prefs.getString(KEY_SECONDARY_SEPARATION, "pop");
+        return prefs.getString(KEY_SECONDARY_SEPARATION, "teardrop");
     }
 
     public void setSecondarySeparation(String sep) {
@@ -503,7 +522,7 @@ public final class DynaPrefs {
     }
 
     public boolean isDynamicThemeEnabled() {
-        return prefs.getBoolean(KEY_DYNAMIC_THEME, true);
+        return prefs.getBoolean(KEY_DYNAMIC_THEME, false);
     }
 
     public void setDynamicThemeEnabled(boolean enabled) {
@@ -511,7 +530,7 @@ public final class DynaPrefs {
     }
 
     public String getAccentPalette() {
-        return prefs.getString(KEY_ACCENT_PALETTE, "indigo");
+        return prefs.getString(KEY_ACCENT_PALETTE, "plum");
     }
 
     public void setAccentPalette(String palette) {

@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:paddingStart="16dp"
-    android:paddingTop="12dp"
+    android:paddingTop="14dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="96dp">
+    android:paddingBottom="102dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,439 +20,720 @@
             android:fontFamily="sans-serif-medium"
             android:text="Island"
             android:textColor="?attr/dynaTextPrimary"
-            android:textSize="26sp" />
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.08"
             android:text="CUSTOMIZE"
             android:textColor="?attr/dynaTextSecondary"
-            android:textSize="11sp" />
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
-        <!-- Position & Geometry Card -->
-        <com.google.android.material.card.MaterialCardView
+        <!-- 1. Position & Geometry (Top of Segmented Group) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            app:cardBackgroundColor="?attr/dynaSurface"
-            app:cardCornerRadius="22dp"
-            app:strokeColor="?attr/dynaOutline"
-            app:strokeWidth="1dp">
+            android:background="@drawable/bg_m3_group_top"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="14dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:id="@+id/headerIslandGeometry"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Position &amp; geometry"
-                            android:textColor="?attr/dynaTextPrimary"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Nudge, size, camera alignment &amp; grow direction"
-                            android:textColor="?attr/dynaTextSecondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/arrowIslandGeometry"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="⌃"
-                        android:textColor="?attr/dynaTextSecondary"
-                        android:textSize="16sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/bodyIslandGeometry"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="vertical">
-
-                    <!-- Fine Tune Nudge D-Pad -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnNudgeUp"
-                                style="@style/Widget.Material3.Button.TonalButton"
-                                android:layout_width="46dp"
-                                android:layout_height="38dp"
-                                android:padding="0dp"
-                                android:text="↑" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal">
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnNudgeLeft"
-                                    style="@style/Widget.Material3.Button.TonalButton"
-                                    android:layout_width="46dp"
-                                    android:layout_height="38dp"
-                                    android:layout_marginEnd="6dp"
-                                    android:padding="0dp"
-                                    android:text="←" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btnNudgeRight"
-                                    style="@style/Widget.Material3.Button.TonalButton"
-                                    android:layout_width="46dp"
-                                    android:layout_height="38dp"
-                                    android:padding="0dp"
-                                    android:text="→" />
-                            </LinearLayout>
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnNudgeDown"
-                                style="@style/Widget.Material3.Button.TonalButton"
-                                android:layout_width="46dp"
-                                android:layout_height="38dp"
-                                android:padding="0dp"
-                                android:text="↓" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="16dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/txtNudgeOffsets"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Offset X: 0 dp  •  Offset Y: 8 dp"
-                                android:textColor="?attr/dynaTextPrimary"
-                                android:textSize="13sp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnNudgeReset"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Reset to Cutout"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/txtIslandWidthVal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Collapsed Width: 104 dp"
-                        android:textColor="?attr/dynaTextSecondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/slIslandWidth"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="2"
-                        android:valueFrom="76"
-                        android:valueTo="240" />
-
-                    <TextView
-                        android:id="@+id/txtIslandHeightVal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Collapsed Height: 30 dp"
-                        android:textColor="?attr/dynaTextSecondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/slIslandHeight"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="1"
-                        android:valueFrom="24"
-                        android:valueTo="52" />
-
-                    <TextView
-                        android:id="@+id/txtIslandMaxWidthVal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Expanded Width: 356 dp"
-                        android:textColor="?attr/dynaTextSecondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/slIslandMaxWidth"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="2"
-                        android:valueFrom="296"
-                        android:valueTo="410" />
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/toggleIslandAlign"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnTabAlignWrap"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Wraps Camera"
-                            android:textSize="12sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnTabAlignBelow"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Separate Card"
-                            android:textSize="12sp" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Shape, Animations, Typography, Secondary Pill Cards -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardBackgroundColor="?attr/dynaSurface"
-            app:cardCornerRadius="22dp"
-            app:strokeColor="?attr/dynaOutline"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:id="@+id/headerIslandShape"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Shape &amp; Secondary Pill"
-                            android:textColor="?attr/dynaTextPrimary"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Opacity, corner radius, bevel, ring progress &amp; mini pill"
-                            android:textColor="?attr/dynaTextSecondary"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/arrowIslandShape"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="⌄"
-                        android:textColor="?attr/dynaTextSecondary"
-                        android:textSize="16sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/bodyIslandShape"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:id="@+id/txtShapeAlphaVal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Background Alpha: 100%"
-                        android:textColor="?attr/dynaTextSecondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/slShapeAlpha"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="5"
-                        android:valueFrom="60"
-                        android:valueTo="100" />
-
-                    <TextView
-                        android:id="@+id/txtShapeRadiusVal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Corner Radius: 24 dp"
-                        android:textColor="?attr/dynaTextSecondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/slShapeRadius"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="1"
-                        android:valueFrom="12"
-                        android:valueTo="40" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/swShapeBevel"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Bevel (subtle edge light)"
-                        android:textColor="?attr/dynaTextPrimary" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/swSecondaryPill"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Show secondary mini-pill for 2nd activity"
-                        android:textColor="?attr/dynaTextPrimary" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/swProgressRing"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Show progress ring around timer/download icon"
-                        android:textColor="?attr/dynaTextPrimary" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOpenFullCustomize"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Open Advanced Settings &amp; Typography" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- HIDE THE ISLAND SECTION (Matches Reference Video) -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.08"
-            android:text="HIDE THE ISLAND"
-            android:textColor="?attr/dynaTextSecondary"
-            android:textSize="11sp" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardBackgroundColor="?attr/dynaSurface"
-            app:cardCornerRadius="22dp"
-            app:strokeColor="?attr/dynaOutline"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swHideEmpty"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="When it's empty (gestures still work)"
-                    android:textColor="?attr/dynaTextPrimary" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swHideFullscreen"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="In full-screen / landscape apps"
-                    android:textColor="?attr/dynaTextPrimary" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swHideLockscreen"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="On the lock screen"
-                    android:textColor="?attr/dynaTextPrimary" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Favorite App Shortcuts Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardAppShortcuts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="?attr/dynaSurface"
-            app:cardCornerRadius="22dp"
-            app:strokeColor="?attr/dynaOutline"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
+                android:id="@+id/headerIslandGeometry"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="42dp"
+                    android:layout_height="42dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/bg_scallop_badge"
+                        app:tint="?attr/dynaSurfaceVariant" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_nav_straight"
+                        app:tint="?attr/dynaTextPrimary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Position &amp; geometry"
+                        android:textColor="?attr/dynaTextPrimary"
+                        android:textSize="15.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nudge, size and grow direction"
+                        android:textColor="?attr/dynaTextSecondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/arrowIslandGeometry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="⌄"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="17sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/bodyIslandGeometry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- Fine Tune Nudge D-Pad -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNudgeUp"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="46dp"
+                            android:layout_height="38dp"
+                            android:text="↑"
+                            android:textColor="?attr/dynaTextPrimary"
+                            app:backgroundTint="?attr/dynaSurfaceVariant" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnNudgeLeft"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="46dp"
+                                android:layout_height="38dp"
+                                android:layout_marginEnd="6dp"
+                                android:text="←"
+                                android:textColor="?attr/dynaTextPrimary"
+                                app:backgroundTint="?attr/dynaSurfaceVariant" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnNudgeRight"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="46dp"
+                                android:layout_height="38dp"
+                                android:text="→"
+                                android:textColor="?attr/dynaTextPrimary"
+                                app:backgroundTint="?attr/dynaSurfaceVariant" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNudgeDown"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="46dp"
+                            android:layout_height="38dp"
+                            android:layout_marginTop="4dp"
+                            android:text="↓"
+                            android:textColor="?attr/dynaTextPrimary"
+                            app:backgroundTint="?attr/dynaSurfaceVariant" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtNudgeOffsets"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Offset X: 0 dp  •  Offset Y: 8 dp"
+                            android:textColor="?attr/dynaTextPrimary"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNudgeReset"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="8dp"
+                            android:text="Snap to Camera Center"
+                            app:strokeColor="?attr/dynaOutline" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtIslandWidthVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Collapsed Width: 84 dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slIslandWidth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="2"
+                    android:valueFrom="76"
+                    android:valueTo="220" />
+
+                <TextView
+                    android:id="@+id/txtIslandHeightVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Collapsed Height: 36 dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slIslandHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="1"
+                    android:valueFrom="26"
+                    android:valueTo="48" />
+
+                <TextView
+                    android:id="@+id/txtIslandMaxWidthVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Expanded Width: 356 dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slIslandMaxWidth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="4"
+                    android:valueFrom="300"
+                    android:valueTo="400" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggleIslandAlign"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTabAlignWrap"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Around Camera" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTabAlignBelow"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Below Cutout" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 2. Shape (Middle of Segmented Group) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:id="@+id/headerIslandShape"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="42dp"
+                    android:layout_height="42dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/bg_scallop_badge"
+                        app:tint="?attr/dynaSurfaceVariant" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_apps"
+                        app:tint="?attr/dynaTextPrimary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Shape"
+                        android:textColor="?attr/dynaTextPrimary"
+                        android:textSize="15.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Background, corner smoothing, shadow and outline"
+                        android:textColor="?attr/dynaTextSecondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/arrowIslandShape"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="⌄"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="17sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/bodyIslandShape"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txtShapeAlphaVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Background Alpha: 100%"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slShapeAlpha"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="5"
+                    android:valueFrom="60"
+                    android:valueTo="100" />
+
+                <TextView
+                    android:id="@+id/txtShapeRadiusVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Corner Radius: 24 dp"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slShapeRadius"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="1"
+                    android:valueFrom="12"
+                    android:valueTo="36" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swShapeBevel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Subtle pill outline border"
+                    android:textColor="?attr/dynaTextPrimary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 3. Animations (Middle of Segmented Group) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_mid"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:id="@+id/headerIslandAnimations"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="42dp"
+                    android:layout_height="42dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/bg_scallop_badge"
+                        app:tint="?attr/dynaSurfaceVariant" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_sparkles"
+                        app:tint="?attr/dynaTextPrimary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Animations"
+                        android:textColor="?attr/dynaTextPrimary"
+                        android:textSize="15.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Spring, emphasized, fluid, speed &amp; haptics"
+                        android:textColor="?attr/dynaTextSecondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/arrowIslandAnimations"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="⌄"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="17sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/bodyIslandAnimations"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggleMotionStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnMotionSpring"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Spring" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnMotionEmphasized"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Emphasized" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnMotionFluid"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Fluid" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/txtAnimSpeedVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Speed: 1.0x"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slIslandAnimSpeed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="0.1"
+                    android:valueFrom="0.5"
+                    android:valueTo="1.5" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 4. Typography (Bottom of Segmented Group) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_m3_group_bot"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:id="@+id/headerIslandTypography"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="42dp"
+                    android:layout_height="42dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/bg_scallop_badge"
+                        app:tint="?attr/dynaSurfaceVariant" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_text_fields"
+                        app:tint="?attr/dynaTextPrimary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Typography"
+                        android:textColor="?attr/dynaTextPrimary"
+                        android:textSize="15.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Text size, font and weight"
+                        android:textColor="?attr/dynaTextSecondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/arrowIslandTypography"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="⌄"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="17sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/bodyIslandTypography"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txtTypographySizeVal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Text Size: 100%"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slTypographySize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="5"
+                    android:valueFrom="85"
+                    android:valueTo="120" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenFullCustomize"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="6dp"
+                    android:text="Open Full Customization Editor"
+                    android:textColor="?attr/dynaTextPrimary"
+                    app:backgroundTint="?attr/dynaSurfaceVariant" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 5. Highlighted Secondary Pill Card (Matches Screenshot 2) -->
+        <LinearLayout
+            android:id="@+id/cardSecondaryPillEditor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:backgroundTint="?attr/dynaSurfaceVariant"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <FrameLayout
+                android:layout_width="46dp"
+                android:layout_height="46dp">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:contentDescription="@string/app_name"
-                    android:src="@drawable/ic_apps"
-                    app:tint="@color/dyna_amber" />
+                    android:src="@drawable/bg_scallop_badge"
+                    app:tint="?attr/dynaAccentContainer" />
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_bolt"
+                    app:tint="?attr/dynaAccent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Secondary pill"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/txtSecondaryPillSummary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show a second alert in a small circle next to the island"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- 6. Hide the Island Accordion Card (Matches Screenshot 2) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:id="@+id/headerHideIsland"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_eye_off"
+                    app:tint="?attr/dynaTextSecondary" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -465,19 +746,123 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Favorite App Shortcuts"
+                        android:text="Hide the island"
                         android:textColor="?attr/dynaTextPrimary"
-                        android:textSize="15sp" />
+                        android:textSize="15.5sp" />
 
                     <TextView
+                        android:id="@+id/txtHideIslandSummary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Select &amp; reorder quick-launch apps in the island"
+                        android:text="Fullscreen, lock screen &amp; empty rules"
                         android:textColor="?attr/dynaTextSecondary"
                         android:textSize="12sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/arrowHideIsland"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="4dp"
+                    android:text="⌄"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="17sp" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:id="@+id/bodyHideIsland"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swHideEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Hide pill visually when idle"
+                    android:textColor="?attr/dynaTextPrimary" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swHideFullscreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Hide in fullscreen games &amp; landscape"
+                    android:textColor="?attr/dynaTextPrimary" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swHideLockscreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Hide while phone is locked"
+                    android:textColor="?attr/dynaTextPrimary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Legacy quick switch fallbacks (hidden unless Secondary dialog edits them; kept cleanly for MainActivity compatibility) -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swSecondaryPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swProgressRing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <!-- Favorite App Shortcuts Manager -->
+        <LinearLayout
+            android:id="@+id/cardAppShortcuts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_apps"
+                app:tint="?attr/dynaAccent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Manage App Shortcuts Drawer"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Add, remove &amp; reorder quick-launch apps"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
