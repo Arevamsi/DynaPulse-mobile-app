@@ -19,6 +19,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
@@ -55,7 +56,11 @@ import com.dynapulse.island.ui.island.IslandState.ExpandLevel;
 import com.dynapulse.island.ui.island.IslandState.IslandMode;
 import com.dynapulse.island.util.HapticHelper;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Foreground Service managing the floating Dynamic Island WindowManager overlay,
@@ -115,6 +120,11 @@ public class DynamicIslandService extends Service implements
     private boolean receiversRegistered = false;
     private boolean screenOn = true;
     private boolean isLandscape = false;
+    private final Set<String> suppressedKeys = new HashSet<>();
+    private List<AppEntry> cachedFavoriteApps = new ArrayList<>();
+    private volatile List<AppEntry> cachedAllApps = null;
+    private volatile boolean loadingAllApps = false;
+    private String pendingAppSearchQuery = "";
 
     private final Runnable clearVolumeRunnable = () -> {
         islandData.transientVolumeActive = false;
@@ -161,6 +171,26 @@ public class DynamicIslandService extends Service implements
         public void run() {
             if (!overlayAdded || !screenOn || islandData.activeCall == null || islandData.activeCall.isIncomingCall) {
                 return;
+            }
+            refreshIslandUI();
+            mainHandler.postDelayed(this, 1000L);
+        }
+    };
+
+    private final Runnable chargingStatsRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!overlayAdded || !screenOn || islandView == null
+                    || islandView.getExpandLevel() != ExpandLevel.EXPANDED
+                    || !islandData.isCharging) {
+                return;
+            }
+            float liveAmps = BatteryBroadcastReceiver.readCurrentAmps(DynamicIslandService.this);
+            if (liveAmps > 0.01f) {
+                islandData.batteryCurrentAmps = liveAmps;
+                if (islandData.batteryVoltageVolts > 0f) {
+                    islandData.batteryWatts = islandData.batteryVoltageVolts * liveAmps;
+                }
             }
             refreshIslandUI();
             mainHandler.postDelayed(this, 1000L);
@@ -564,8 +594,9 @@ public class DynamicIslandService extends Service implements
         new Thread(() -> {
             List<AppEntry> entries = AppShortcutManager.getInstance().getFavoriteShortcuts(this, prefs);
             mainHandler.post(() -> {
-                if (islandView != null && overlayAdded) {
-                    islandView.updateShortcuts(entries);
+                cachedFavoriteApps = entries != null ? entries : new ArrayList<>();
+                if (islandView != null && overlayAdded && TextUtils.isEmpty(pendingAppSearchQuery)) {
+                    islandView.updateShortcuts(cachedFavoriteApps);
                 }
             });
         }).start();
@@ -629,6 +660,14 @@ public class DynamicIslandService extends Service implements
         boolean secOnLeft = "left".equals(prefs.getSecondarySide());
         if (mediaController != null) {
             mediaController.setProgressTrackingEnabled(expand && mode == IslandMode.MUSIC && screenOn);
+        }
+        if (!expand) {
+            mainHandler.removeCallbacks(chargingStatsRunnable);
+            onRequestInputFocus(false);
+        } else if (islandData.isCharging && screenOn
+                && (mode == IslandMode.CHARGING || mode == IslandMode.CHARGING_COMPLETE)) {
+            mainHandler.removeCallbacks(chargingStatsRunnable);
+            mainHandler.postDelayed(chargingStatsRunnable, 1000L);
         }
         islandView.render(islandData, mode, secondary, available, prefs, screenOn);
         islandView.syncWindowDimensions(expand, windowManager, layoutParams, currentPlacement, mode, hasSec, secOnLeft);
@@ -859,11 +898,99 @@ public class DynamicIslandService extends Service implements
     public void onNotificationDismiss(IslandNotificationData data) {
         HapticHelper.tap(this);
         if (data != null) {
+            suppressedKeys.remove(data.key);
             NotificationBridge.getInstance().dismissNotification(data.key);
             islandData.removeNotificationByKey(data.key);
         }
         islandData.transientNotificationActive = false;
         collapseAndRefresh();
+    }
+
+    @Override
+    public void onNotificationReply(IslandNotificationData data, String replyText) {
+        HapticHelper.tap(this);
+        if (data == null || TextUtils.isEmpty(replyText)) return;
+        boolean sent = NotificationBridge.getInstance().sendInlineReply(this, data, replyText);
+        if (sent) {
+            suppressedKeys.remove(data.key);
+            islandData.removeNotificationByKey(data.key);
+            islandData.transientNotificationActive = false;
+            collapseAndRefresh();
+        }
+    }
+
+    @Override
+    public void onNotificationMarkRead(IslandNotificationData data) {
+        HapticHelper.tap(this);
+        if (data == null) return;
+        boolean marked = NotificationBridge.getInstance().triggerMarkRead(data);
+        if (!marked) {
+            NotificationBridge.getInstance().dismissNotification(data.key);
+        }
+        suppressedKeys.remove(data.key);
+        islandData.removeNotificationByKey(data.key);
+        islandData.transientNotificationActive = false;
+        collapseAndRefresh();
+    }
+
+    @Override
+    public void onRequestInputFocus(boolean focusable) {
+        if (!overlayAdded || islandView == null || layoutParams == null || windowManager == null) {
+            return;
+        }
+        if (focusable) {
+            mainHandler.removeCallbacks(autoCollapseRunnable);
+            layoutParams.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        } else {
+            layoutParams.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        }
+        try {
+            windowManager.updateViewLayout(islandView, layoutParams);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    public void onSearchAppsQuery(String query) {
+        String clean = query != null ? query.trim() : "";
+        pendingAppSearchQuery = clean;
+        if (islandView == null || !overlayAdded) return;
+        if (TextUtils.isEmpty(clean)) {
+            islandView.updateShortcuts(cachedFavoriteApps);
+            return;
+        }
+        List<AppEntry> source = cachedAllApps != null ? cachedAllApps : cachedFavoriteApps;
+        islandView.updateShortcuts(filterAppsByQuery(source, clean));
+        if (cachedAllApps == null && !loadingAllApps) {
+            loadingAllApps = true;
+            new Thread(() -> {
+                List<AppEntry> loaded = AppShortcutManager.getInstance().loadAllLaunchableApps(this, prefs);
+                cachedAllApps = loaded != null ? loaded : new ArrayList<>();
+                loadingAllApps = false;
+                mainHandler.post(() -> {
+                    if (islandView != null && overlayAdded && !TextUtils.isEmpty(pendingAppSearchQuery)) {
+                        islandView.updateShortcuts(filterAppsByQuery(cachedAllApps, pendingAppSearchQuery));
+                    }
+                });
+            }).start();
+        }
+    }
+
+    private static List<AppEntry> filterAppsByQuery(List<AppEntry> source, String query) {
+        List<AppEntry> out = new ArrayList<>();
+        if (source == null) return out;
+        String lower = query.toLowerCase(Locale.US);
+        for (AppEntry e : source) {
+            if (e != null && e.label != null && e.label.toLowerCase(Locale.US).contains(lower)) {
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public void onQuickChecklistChanged(String rawChecklist) {
+        prefs.setQuickChecklistRaw(rawChecklist);
     }
 
     // --- Timer & Stopwatch ---
@@ -1008,7 +1135,10 @@ public class DynamicIslandService extends Service implements
             boolean justLowBattery,
             String sourceLabel,
             boolean isFastCharging,
-            float tempCelsius
+            float tempCelsius,
+            float voltageVolts,
+            float currentAmps,
+            float watts
     ) {
         boolean wasCharging = islandData.isCharging;
         if (percent >= 0) {
@@ -1020,6 +1150,18 @@ public class DynamicIslandService extends Service implements
         islandData.isFastCharging = isFastCharging;
         if (tempCelsius > 0f) {
             islandData.batteryTempCelsius = tempCelsius;
+        }
+        if (voltageVolts > 0f) {
+            islandData.batteryVoltageVolts = voltageVolts;
+        }
+        islandData.batteryCurrentAmps = currentAmps;
+        islandData.batteryWatts = watts;
+        if (isCharging) {
+            if (islandData.chargingSessionStartMs <= 0L || justPluggedIn) {
+                islandData.chargingSessionStartMs = System.currentTimeMillis();
+            }
+        } else if (!isFull) {
+            islandData.chargingSessionStartMs = 0L;
         }
 
         if (prefs.isChargingEnabled()) {
@@ -1146,6 +1288,7 @@ public class DynamicIslandService extends Service implements
     public void onScreenOff() {
         screenOn = false;
         mainHandler.removeCallbacks(callDurationRunnable);
+        mainHandler.removeCallbacks(chargingStatsRunnable);
         if (islandView != null && islandView.getExpandLevel() == ExpandLevel.EXPANDED) {
             setExpanded(false);
         }
@@ -1244,6 +1387,12 @@ public class DynamicIslandService extends Service implements
             if (!prefs.isNotificationsFeatureEnabled()) return;
             islandData.pushNotification(data);
             islandData.transientNotificationActive = true;
+            if (prefs.isSuppressSystemNotifEnabled()
+                    && !getPackageName().equals(data.packageName)
+                    && !TextUtils.isEmpty(data.key)) {
+                suppressedKeys.add(data.key);
+                NotificationBridge.getInstance().dismissNotification(data.key);
+            }
             mainHandler.removeCallbacks(clearNotificationTransientRunnable);
             mainHandler.postDelayed(clearNotificationTransientRunnable, 4800L);
             refreshIslandUI();
@@ -1254,6 +1403,9 @@ public class DynamicIslandService extends Service implements
     @Override
     public void onNotificationRemoved(String key) {
         mainHandler.post(() -> {
+            if (suppressedKeys.remove(key)) {
+                return;
+            }
             if (islandData.removeNotificationByKey(key)) {
                 if (islandData.activeCall == null) {
                     mainHandler.removeCallbacks(callDurationRunnable);
@@ -1341,7 +1493,7 @@ public class DynamicIslandService extends Service implements
     private void triggerDemoCharging() {
         onBatteryUpdated(
                 islandData.batteryPercent > 0 ? islandData.batteryPercent : 75,
-                true, false, true, false, false, "AC Fast", true, 31.5f
+                true, false, true, false, false, "AC Fast", true, 31.5f, 3.9f, 2.4f, 9.4f
         );
     }
 

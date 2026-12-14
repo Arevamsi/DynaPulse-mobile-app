@@ -276,6 +276,39 @@
                         android:layout_weight="1"
                         android:text="Below Cutout" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Expanded Card Placement"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggleExpandedRenderMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExpandOverStatus"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Cover Status Bar" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExpandBelowStatus"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Below Status Bar" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
         </LinearLayout>
 
@@ -852,6 +885,58 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Add, remove &amp; reorder quick-launch apps"
+                    android:textColor="?attr/dynaTextSecondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/dynaTextSecondary" />
+        </LinearLayout>
+
+        <!-- Barcode / Membership Pass Editor -->
+        <LinearLayout
+            android:id="@+id/cardBarcodePassEditor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_m3_group_single"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_qr_code"
+                app:tint="?attr/dynaAccent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Quick Barcode / Pass Card"
+                    android:textColor="?attr/dynaTextPrimary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/txtBarcodePassSummary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DynaPulse Pass • DYNAPULSE-2026"
                     android:textColor="?attr/dynaTextSecondary"
                     android:textSize="12sp" />
             </LinearLayout>

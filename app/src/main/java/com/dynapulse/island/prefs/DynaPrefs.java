@@ -87,6 +87,7 @@ public final class DynaPrefs {
     public static final String KEY_FEATURE_NOTIFICATIONS = "feature_notifications";
     public static final String KEY_NOTIF_PREVIEW_ENABLED = "notif_preview_enabled";
     public static final String KEY_HIDE_SENSITIVE_ON_LOCK = "hide_sensitive_on_lock";
+    public static final String KEY_SUPPRESS_SYS_NOTIF = "suppress_sys_notif";
     public static final String KEY_FEATURE_MUSIC = "feature_music";
     public static final String KEY_MUSIC_WAVEFORM_ENABLED = "music_waveform_enabled";
     public static final String KEY_MATCH_COVER_COLOR = "match_cover_color";
@@ -116,6 +117,9 @@ public final class DynaPrefs {
     public static final String KEY_ALERT_SCREENSHOT_REC = "alert_screenshot_rec";
     public static final String KEY_FEATURE_SHORTCUTS = "feature_shortcuts";
     public static final String KEY_FAVORITE_APPS = "favorite_apps_csv";
+    public static final String KEY_QUICK_CHECKLIST_ITEMS = "quick_checklist_items";
+    public static final String KEY_BARCODE_LABEL = "barcode_pass_label";
+    public static final String KEY_BARCODE_VALUE = "barcode_pass_value";
 
     public static final String KEY_HAPTIC_ENABLED = "haptic_enabled";
     public static final String KEY_AUTO_EXPAND_EVENTS = "auto_expand_events";
@@ -142,14 +146,14 @@ public final class DynaPrefs {
 
     public static final int DEFAULT_PILL_WIDTH_DP = 84;
     public static final int DEFAULT_PILL_HEIGHT_DP = 36;
-    public static final int DEFAULT_EXPANDED_WIDTH_DP = 356;
+    public static final int DEFAULT_EXPANDED_WIDTH_DP = 380;
     public static final int DEFAULT_CORNER_RADIUS_DP = 24;
     public static final int DEFAULT_OFFSET_X_DP = 0;
     public static final int DEFAULT_OFFSET_Y_DP = 8;
     public static final float DEFAULT_ANIM_SPEED = 1.0f;
 
     private static final String KEY_PREF_SCHEMA = "pref_schema_version";
-    private static final int CURRENT_PREF_SCHEMA = 3;
+    private static final int CURRENT_PREF_SCHEMA = 5;
 
     private final SharedPreferences prefs;
 
@@ -187,6 +191,13 @@ public final class DynaPrefs {
             }
             if ("pop".equals(prefs.getString(KEY_SECONDARY_SEPARATION, "pop"))) {
                 editor.putString(KEY_SECONDARY_SEPARATION, "teardrop");
+            }
+        }
+        if (schema < 5) {
+            // Default expanded capsule mode & width to cover the entire status bar cleanly around camera cutout
+            editor.putString(KEY_EXPANDED_RENDER_MODE, EXPAND_WRAP_CAMERA);
+            if (prefs.getInt(KEY_EXPANDED_WIDTH_DP, DEFAULT_EXPANDED_WIDTH_DP) < 376) {
+                editor.putInt(KEY_EXPANDED_WIDTH_DP, DEFAULT_EXPANDED_WIDTH_DP);
             }
         }
         editor.putInt(KEY_PREF_SCHEMA, CURRENT_PREF_SCHEMA).apply();
@@ -294,7 +305,7 @@ public final class DynaPrefs {
     }
 
     public String getExpandedRenderMode() {
-        return prefs.getString(KEY_EXPANDED_RENDER_MODE, EXPAND_SEPARATE_CARD);
+        return prefs.getString(KEY_EXPANDED_RENDER_MODE, EXPAND_WRAP_CAMERA);
     }
 
     public void setExpandedRenderMode(String mode) {
@@ -562,6 +573,14 @@ public final class DynaPrefs {
         prefs.edit().putBoolean(KEY_HIDE_SENSITIVE_ON_LOCK, enabled).apply();
     }
 
+    public boolean isSuppressSystemNotifEnabled() {
+        return prefs.getBoolean(KEY_SUPPRESS_SYS_NOTIF, false);
+    }
+
+    public void setSuppressSystemNotifEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_SUPPRESS_SYS_NOTIF, enabled).apply();
+    }
+
     public boolean isMusicEnabled() {
         return prefs.getBoolean(KEY_FEATURE_MUSIC, true);
     }
@@ -805,6 +824,31 @@ public final class DynaPrefs {
         prefs.edit().putString(KEY_FAVORITE_APPS, TextUtils.join(",", packages)).apply();
     }
 
+    public String getQuickChecklistRaw() {
+        return prefs.getString(KEY_QUICK_CHECKLIST_ITEMS,
+                "0:Check messages\n0:Charge phone\n0:Review tasks");
+    }
+
+    public void setQuickChecklistRaw(String raw) {
+        prefs.edit().putString(KEY_QUICK_CHECKLIST_ITEMS, raw != null ? raw : "").apply();
+    }
+
+    public String getBarcodeLabel() {
+        return prefs.getString(KEY_BARCODE_LABEL, "Quick Pass");
+    }
+
+    public void setBarcodeLabel(String label) {
+        prefs.edit().putString(KEY_BARCODE_LABEL, label != null ? label : "Pass").apply();
+    }
+
+    public String getBarcodeValue() {
+        return prefs.getString(KEY_BARCODE_VALUE, "DYNAPULSE-2026");
+    }
+
+    public void setBarcodeValue(String value) {
+        prefs.edit().putString(KEY_BARCODE_VALUE, value != null ? value : "DYNAPULSE").apply();
+    }
+
     public boolean isHapticEnabled() {
         return prefs.getBoolean(KEY_HAPTIC_ENABLED, true);
     }
@@ -838,7 +882,7 @@ public final class DynaPrefs {
                 .putInt(KEY_OFFSET_X_DP, DEFAULT_OFFSET_X_DP)
                 .putInt(KEY_OFFSET_Y_DP, clamp(recommendedYDp, 0, 72))
                 .putString(KEY_GROW_DIRECTION, GROW_BOTH)
-                .putString(KEY_EXPANDED_RENDER_MODE, EXPAND_SEPARATE_CARD)
+                .putString(KEY_EXPANDED_RENDER_MODE, EXPAND_WRAP_CAMERA)
                 .apply();
     }
 

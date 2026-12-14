@@ -2,18 +2,27 @@ package com.dynapulse.island.ui.island;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -73,6 +82,11 @@ public class DynamicIslandView extends FrameLayout {
 
         void onNotificationOpen(IslandNotificationData data);
         void onNotificationDismiss(IslandNotificationData data);
+        void onNotificationReply(IslandNotificationData data, String replyText);
+        void onNotificationMarkRead(IslandNotificationData data);
+        void onRequestInputFocus(boolean focusable);
+        void onSearchAppsQuery(String query);
+        void onQuickChecklistChanged(String rawChecklist);
 
         void onTimerToggle(boolean isStopwatch);
         void onTimerReset(boolean isStopwatch);
@@ -139,6 +153,7 @@ public class DynamicIslandView extends FrameLayout {
 
     // Expanded root + context bar
     private final NestedScrollView expandedScrollContainer;
+    private final View expandedScrollInner;
     private final View expandedContextBar;
     private final TextView txtActivityIndicator;
     private final TextView btnContextShortcuts;
@@ -152,6 +167,7 @@ public class DynamicIslandView extends FrameLayout {
     private final View[] expandedWaveformBars;
     private final TextView musicElapsed;
     private final SeekBar musicSeekBar;
+    private final WavyProgressView musicWavyBar;
     private final TextView musicRemaining;
     private final ImageButton btnMusicPrev;
     private final ImageButton btnMusicPlayPause;
@@ -183,9 +199,16 @@ public class DynamicIslandView extends FrameLayout {
 
     // Charging / Low battery panel
     private final View panelCharging;
+    private final CircularRingView chargingRingView;
+    private final TextView chargingSessionTime;
     private final TextView chargingStatusLabel;
     private final TextView chargingDetailLabel;
     private final TextView chargingPercentText;
+    private final TextView chargingVoltageText;
+    private final TextView chargingTempText;
+    private final TextView chargingAmpsText;
+    private final TextView chargingWattsText;
+    private final View btnChargingAction;
     private final ImageView chargingIcon;
 
     // Volume panel (Shima-style expandable multi-stream card)
@@ -213,19 +236,43 @@ public class DynamicIslandView extends FrameLayout {
     // Generic notification / live / connectivity / system alert panel
     private final View panelGenericInfo;
     private final ImageView genericLeftIcon;
+    private final ImageView genericAppMiniBadge;
+    private final TextView genericTimeLabel;
     private final TextView genericSubLabel;
     private final TextView genericTitle;
     private final TextView genericBody;
     private final View genericRightBadge;
     private final CircularRingView genericRightRing;
     private final ProgressBar genericLiveProgress;
+    private final WavyProgressView genericWavyProgress;
     private final View genericActionRow;
+    private final TextView btnGenericReply;
     private final TextView btnGenericDismiss;
     private final TextView btnGenericOpen;
+    private final View genericReplyBar;
+    private final EditText editIslandReply;
+    private final TextView btnSendIslandReply;
 
-    // Shortcuts panel
+    // Shortcuts / App Search / Checklist / Barcode panel
     private final View panelShortcuts;
     private final IslandShortcutAdapter shortcutAdapter;
+    private final TextView chipShortcutModeApps;
+    private final TextView chipShortcutModeNotes;
+    private final TextView chipShortcutModePass;
+    private final View shortcutsAppsPane;
+    private final View shortcutsNotesPane;
+    private final View shortcutsBarcodePane;
+    private final EditText editAppSearch;
+    private final LinearLayout checklistItemsContainer;
+    private final EditText editNewChecklistItem;
+    private final TextView btnAddChecklistItem;
+    private final BarcodeView islandBarcodeView;
+    private final TextView txtBarcodeLabel;
+    private final TextView btnEditBarcodePass;
+
+    private int shortcutPaneIndex = 0;
+    private int expandedTopClearancePx;
+    private String lastChecklistRawRendered = "";
 
     private ExpandLevel expandLevel = ExpandLevel.COMPACT;
     private IslandMode currentMode = IslandMode.IDLE;
@@ -318,6 +365,7 @@ public class DynamicIslandView extends FrameLayout {
 
         // Expanded root
         expandedScrollContainer = findViewById(R.id.islandExpandedContainer);
+        expandedScrollInner = findViewById(R.id.expandedScrollInner);
         expandedContextBar = findViewById(R.id.expandedContextBar);
         txtActivityIndicator = findViewById(R.id.txtActivityIndicator);
         btnContextShortcuts = findViewById(R.id.btnContextShortcuts);
@@ -337,6 +385,7 @@ public class DynamicIslandView extends FrameLayout {
         };
         musicElapsed = findViewById(R.id.musicElapsed);
         musicSeekBar = findViewById(R.id.musicSeekBar);
+        musicWavyBar = findViewById(R.id.musicWavyBar);
         musicRemaining = findViewById(R.id.musicRemaining);
         btnMusicPrev = findViewById(R.id.btnMusicPrev);
         btnMusicPlayPause = findViewById(R.id.btnMusicPlayPause);
@@ -368,9 +417,16 @@ public class DynamicIslandView extends FrameLayout {
 
         // Charging
         panelCharging = findViewById(R.id.panelCharging);
+        chargingRingView = findViewById(R.id.chargingRingView);
+        chargingSessionTime = findViewById(R.id.chargingSessionTime);
         chargingStatusLabel = findViewById(R.id.chargingStatusLabel);
         chargingDetailLabel = findViewById(R.id.chargingDetailLabel);
         chargingPercentText = findViewById(R.id.chargingPercentText);
+        chargingVoltageText = findViewById(R.id.chargingVoltageText);
+        chargingTempText = findViewById(R.id.chargingTempText);
+        chargingAmpsText = findViewById(R.id.chargingAmpsText);
+        chargingWattsText = findViewById(R.id.chargingWattsText);
+        btnChargingAction = findViewById(R.id.btnChargingAction);
         chargingIcon = findViewById(R.id.chargingIcon);
 
         // Volume
@@ -398,18 +454,40 @@ public class DynamicIslandView extends FrameLayout {
         // Generic
         panelGenericInfo = findViewById(R.id.panelGenericInfo);
         genericLeftIcon = findViewById(R.id.genericLeftIcon);
+        genericAppMiniBadge = findViewById(R.id.genericAppMiniBadge);
+        genericTimeLabel = findViewById(R.id.genericTimeLabel);
         genericSubLabel = findViewById(R.id.genericSubLabel);
         genericTitle = findViewById(R.id.genericTitle);
         genericBody = findViewById(R.id.genericBody);
         genericRightBadge = findViewById(R.id.genericRightBadge);
         genericRightRing = findViewById(R.id.genericRightRing);
         genericLiveProgress = findViewById(R.id.genericLiveProgress);
+        genericWavyProgress = findViewById(R.id.genericWavyProgress);
         genericActionRow = findViewById(R.id.genericActionRow);
+        btnGenericReply = findViewById(R.id.btnGenericReply);
         btnGenericDismiss = findViewById(R.id.btnGenericDismiss);
         btnGenericOpen = findViewById(R.id.btnGenericOpen);
+        genericReplyBar = findViewById(R.id.genericReplyBar);
+        editIslandReply = findViewById(R.id.editIslandReply);
+        btnSendIslandReply = findViewById(R.id.btnSendIslandReply);
 
-        // Shortcuts
+        // Shortcuts / App Search / Checklist / Barcode
         panelShortcuts = findViewById(R.id.panelShortcuts);
+        chipShortcutModeApps = findViewById(R.id.chipShortcutModeApps);
+        chipShortcutModeNotes = findViewById(R.id.chipShortcutModeNotes);
+        chipShortcutModePass = findViewById(R.id.chipShortcutModePass);
+        shortcutsAppsPane = findViewById(R.id.shortcutsAppsPane);
+        shortcutsNotesPane = findViewById(R.id.shortcutsNotesPane);
+        shortcutsBarcodePane = findViewById(R.id.shortcutsBarcodePane);
+        editAppSearch = findViewById(R.id.editAppSearch);
+        checklistItemsContainer = findViewById(R.id.checklistItemsContainer);
+        editNewChecklistItem = findViewById(R.id.editNewChecklistItem);
+        btnAddChecklistItem = findViewById(R.id.btnAddChecklistItem);
+        islandBarcodeView = findViewById(R.id.islandBarcodeView);
+        txtBarcodeLabel = findViewById(R.id.txtBarcodeLabel);
+        btnEditBarcodePass = findViewById(R.id.btnEditBarcodePass);
+        this.expandedTopClearancePx = CutoutHelper.dpToPx(context, 16);
+
         RecyclerView recyclerShortcuts = findViewById(R.id.recyclerIslandShortcuts);
         recyclerShortcuts.setLayoutManager(
                 new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
@@ -435,6 +513,7 @@ public class DynamicIslandView extends FrameLayout {
                 btnContextShortcuts,
                 btnContextSettings,
                 musicSeekBar,
+                musicWavyBar,
                 btnMusicPrev,
                 btnMusicPlayPause,
                 btnMusicNext,
@@ -444,6 +523,7 @@ public class DynamicIslandView extends FrameLayout {
                 btnTimerCircleToggle,
                 btnTimerCircleReset,
                 timerLabelText,
+                btnChargingAction,
                 btnVolumeMuteToggle,
                 chipVolMute,
                 chipVolVibrate,
@@ -455,8 +535,20 @@ public class DynamicIslandView extends FrameLayout {
                 seekStreamRing,
                 seekStreamNotif,
                 seekStreamAlarm,
+                btnGenericReply,
                 btnGenericOpen,
                 btnGenericDismiss,
+                genericReplyBar,
+                editIslandReply,
+                btnSendIslandReply,
+                chipShortcutModeApps,
+                chipShortcutModeNotes,
+                chipShortcutModePass,
+                editAppSearch,
+                checklistItemsContainer,
+                editNewChecklistItem,
+                btnAddChecklistItem,
+                btnEditBarcodePass,
                 recyclerShortcuts
         ));
 
@@ -500,6 +592,31 @@ public class DynamicIslandView extends FrameLayout {
                     callback.onMusicSeek(pos);
                 }
             }
+        });
+
+        musicWavyBar.setInteractive(true, new WavyProgressView.OnSeekListener() {
+            @Override
+            public void onSeekStart() { userSeekingMusic = true; }
+
+            @Override
+            public void onSeekChanged(float fraction, boolean fromUser) {
+                if (fromUser && boundMediaDurationMs > 0) {
+                    long pos = Math.round(fraction * boundMediaDurationMs);
+                    updateMusicTimestamps(pos, boundMediaDurationMs);
+                }
+            }
+
+            @Override
+            public void onSeekStop(float finalFraction) {
+                userSeekingMusic = false;
+                if (callback != null && boundMediaDurationMs > 0) {
+                    callback.onMusicSeek(Math.round(finalFraction * boundMediaDurationMs));
+                }
+            }
+        });
+
+        btnChargingAction.setOnClickListener(v -> {
+            if (callback != null) callback.onOpenMainApp();
         });
 
         btnCallAnswer.setOnClickListener(v -> {
@@ -573,8 +690,169 @@ public class DynamicIslandView extends FrameLayout {
             }
         });
         btnGenericDismiss.setOnClickListener(v -> {
-            if (callback != null && boundNotif != null) callback.onNotificationDismiss(boundNotif);
+            if (callback == null || boundNotif == null) return;
+            if (boundNotif.markReadIntent != null) {
+                callback.onNotificationMarkRead(boundNotif);
+            } else {
+                callback.onNotificationDismiss(boundNotif);
+            }
         });
+        btnGenericReply.setOnClickListener(v -> {
+            if (genericReplyBar.getVisibility() == VISIBLE) {
+                genericReplyBar.setVisibility(GONE);
+                if (callback != null) callback.onRequestInputFocus(false);
+            } else {
+                genericReplyBar.setVisibility(VISIBLE);
+                requestInputAndShowKeyboard(editIslandReply);
+            }
+        });
+        btnSendIslandReply.setOnClickListener(v -> submitInlineReply());
+        editIslandReply.setOnClickListener(v -> requestInputAndShowKeyboard(editIslandReply));
+        editIslandReply.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEND || actionId == EditorInfo.IME_ACTION_DONE) {
+                submitInlineReply();
+                return true;
+            }
+            return false;
+        });
+
+        chipShortcutModeApps.setOnClickListener(v -> switchShortcutPane(0));
+        chipShortcutModeNotes.setOnClickListener(v -> switchShortcutPane(1));
+        chipShortcutModePass.setOnClickListener(v -> switchShortcutPane(2));
+
+        editAppSearch.setOnClickListener(v -> requestInputAndShowKeyboard(editAppSearch));
+        editAppSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (callback != null) {
+                    callback.onSearchAppsQuery(s != null ? s.toString() : "");
+                }
+            }
+        });
+
+        editNewChecklistItem.setOnClickListener(v -> requestInputAndShowKeyboard(editNewChecklistItem));
+        btnAddChecklistItem.setOnClickListener(v -> addChecklistItemFromInput());
+        editNewChecklistItem.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_SEND) {
+                addChecklistItemFromInput();
+                return true;
+            }
+            return false;
+        });
+        btnEditBarcodePass.setOnClickListener(v -> {
+            if (callback != null) callback.onOpenMainApp();
+        });
+    }
+
+    private void submitInlineReply() {
+        String msg = editIslandReply.getText() != null ? editIslandReply.getText().toString().trim() : "";
+        if (TextUtils.isEmpty(msg) || callback == null || boundNotif == null) return;
+        editIslandReply.setText("");
+        genericReplyBar.setVisibility(GONE);
+        hideKeyboardAndClearFocus();
+        callback.onNotificationReply(boundNotif, msg);
+    }
+
+    private void requestInputAndShowKeyboard(EditText edit) {
+        if (callback != null) {
+            callback.onRequestInputFocus(true);
+        }
+        edit.setFocusableInTouchMode(true);
+        edit.requestFocus();
+        touchHandler.postDelayed(() -> {
+            InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(edit, InputMethodManager.SHOW_IMPLICIT);
+            }
+        }, 80L);
+    }
+
+    private void hideKeyboardAndClearFocus() {
+        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(getWindowToken(), 0);
+        }
+        editIslandReply.clearFocus();
+        editAppSearch.clearFocus();
+        editNewChecklistItem.clearFocus();
+        if (callback != null) {
+            callback.onRequestInputFocus(false);
+        }
+    }
+
+    private void switchShortcutPane(int idx) {
+        this.shortcutPaneIndex = idx;
+        shortcutsAppsPane.setVisibility(idx == 0 ? VISIBLE : GONE);
+        shortcutsNotesPane.setVisibility(idx == 1 ? VISIBLE : GONE);
+        shortcutsBarcodePane.setVisibility(idx == 2 ? VISIBLE : GONE);
+        styleShortcutChip(chipShortcutModeApps, idx == 0);
+        styleShortcutChip(chipShortcutModeNotes, idx == 1);
+        styleShortcutChip(chipShortcutModePass, idx == 2);
+        if (idx != 0 && TextUtils.isEmpty(editNewChecklistItem.getText())) {
+            hideKeyboardAndClearFocus();
+        }
+    }
+
+    private void styleShortcutChip(TextView chip, boolean selected) {
+        chip.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(selected ? "#F3C87B" : "#25222E")));
+        chip.setTextColor(Color.parseColor(selected ? "#2A1D00" : "#D4CEDD"));
+    }
+
+    private void addChecklistItemFromInput() {
+        String text = editNewChecklistItem.getText() != null ? editNewChecklistItem.getText().toString().trim() : "";
+        if (TextUtils.isEmpty(text)) return;
+        editNewChecklistItem.setText("");
+        hideKeyboardAndClearFocus();
+        String updated = TextUtils.isEmpty(lastChecklistRawRendered)
+                ? ("0:" + text)
+                : (lastChecklistRawRendered + "\n0:" + text);
+        renderChecklistRows(updated);
+        if (callback != null) {
+            callback.onQuickChecklistChanged(updated);
+        }
+    }
+
+    private void renderChecklistRows(String raw) {
+        lastChecklistRawRendered = raw != null ? raw : "";
+        checklistItemsContainer.removeAllViews();
+        if (TextUtils.isEmpty(lastChecklistRawRendered)) return;
+        String[] lines = lastChecklistRawRendered.split("\\r?\\n");
+        List<String> normalized = new ArrayList<>();
+        for (String line : lines) {
+            if (!TextUtils.isEmpty(line.trim())) normalized.add(line.trim());
+        }
+        for (int i = 0; i < normalized.size(); i++) {
+            final int rowIdx = i;
+            String entry = normalized.get(i);
+            boolean checked = entry.startsWith("1:");
+            String label = entry.length() > 2 && (entry.startsWith("1:") || entry.startsWith("0:"))
+                    ? entry.substring(2) : entry;
+
+            CheckBox cb = new CheckBox(getContext());
+            cb.setText(label);
+            cb.setChecked(checked);
+            cb.setTextColor(Color.parseColor(checked ? "#657B61" : "#182616"));
+            cb.setButtonTintList(ColorStateList.valueOf(Color.parseColor("#3B6939")));
+            cb.setTextSize(13f);
+            if (checked) {
+                cb.setPaintFlags(cb.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            }
+            cb.setOnCheckedChangeListener((b, isChecked) -> {
+                normalized.set(rowIdx, (isChecked ? "1:" : "0:") + label);
+                String nextRaw = TextUtils.join("\n", normalized);
+                lastChecklistRawRendered = nextRaw;
+                b.setTextColor(Color.parseColor(isChecked ? "#657B61" : "#182616"));
+                b.setPaintFlags(isChecked
+                        ? (b.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG)
+                        : (b.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG));
+                if (callback != null) {
+                    callback.onQuickChecklistChanged(nextRaw);
+                }
+            });
+            checklistItemsContainer.addView(cb);
+        }
     }
 
     private void wireMiniStreamSeek(SeekBar bar, int streamType, TextView labelView, String prefix) {
@@ -845,6 +1123,12 @@ public class DynamicIslandView extends FrameLayout {
             compactCutoutSpacer.setMinimumWidth(0);
         }
         compactCutoutSpacer.setLayoutParams(lp);
+        this.expandedTopClearancePx = Math.max(CutoutHelper.dpToPx(getContext(), 16), placement.expandedTopCutoutClearancePx);
+        if (expandedScrollInner != null) {
+            int padH = CutoutHelper.dpToPx(getContext(), 18);
+            int padB = CutoutHelper.dpToPx(getContext(), 16);
+            expandedScrollInner.setPadding(padH, expandedTopClearancePx, padH, padB);
+        }
         if (expandLevel == ExpandLevel.COMPACT) {
             currentRadiusPx = placement.cornerRadiusPx;
             pillBackground.setCornerRadius(currentRadiusPx);
@@ -924,6 +1208,8 @@ public class DynamicIslandView extends FrameLayout {
             );
             currentRadiusPx = targetRadius;
         } else {
+            hideKeyboardAndClearFocus();
+            genericReplyBar.setVisibility(GONE);
             contextBarVisible = false;
             outerWrapper.setPadding(0, 0, 0, placement.touchBottomPadPx);
             int baseW = (mode == IslandMode.IDLE || mode == IslandMode.SHORTCUTS)
@@ -996,14 +1282,17 @@ public class DynamicIslandView extends FrameLayout {
     }
 
     public int getExpandedHeightPx(IslandMode mode) {
-        int extra = contextBarVisible ? 30 : 0;
+        int extraBar = contextBarVisible ? 30 : 0;
+        int topCutoutExtraDp = Math.max(0, Math.round(
+                (expandedTopClearancePx - CutoutHelper.dpToPx(getContext(), 16))
+                        / getResources().getDisplayMetrics().density));
         int dp;
         switch (mode) {
             case MUSIC:
-                dp = 162;
+                dp = 170;
                 break;
             case NAVIGATION:
-                dp = 120;
+                dp = 122;
                 break;
             case TIMER:
             case STOPWATCH:
@@ -1011,27 +1300,27 @@ public class DynamicIslandView extends FrameLayout {
             case CHARGING:
             case CHARGING_COMPLETE:
             case LOW_BATTERY:
-                dp = 82;
-                break;
-            case CALL:
                 dp = 86;
                 break;
+            case CALL:
+                dp = 88;
+                break;
             case VOLUME:
-                dp = streamsDrawerOpen ? 292 : 142;
+                dp = streamsDrawerOpen ? 296 : 146;
                 break;
             case SHORTCUTS:
             case IDLE:
-                dp = 104;
+                dp = shortcutPaneIndex == 1 ? 210 : (shortcutPaneIndex == 2 ? 156 : 178);
                 break;
             case NOTIFICATION:
             case LIVE_ACTIVITY:
             case CONNECTIVITY:
             case SYSTEM_ALERT:
             default:
-                dp = 122;
+                dp = (genericReplyBar != null && genericReplyBar.getVisibility() == VISIBLE) ? 186 : 138;
                 break;
         }
-        return CutoutHelper.dpToPx(getContext(), dp + extra);
+        return CutoutHelper.dpToPx(getContext(), dp + extraBar + topCutoutExtraDp);
     }
 
     public void render(
@@ -1096,7 +1385,7 @@ public class DynamicIslandView extends FrameLayout {
             case CHARGING:
             case CHARGING_COMPLETE:
             case LOW_BATTERY:
-                renderBattery(data, mode, screenOn);
+                renderBattery(data, mode, prefs, screenOn);
                 break;
             case VOLUME:
                 renderVolume(data);
@@ -1114,7 +1403,7 @@ public class DynamicIslandView extends FrameLayout {
                 renderNotification(data, prefs);
                 break;
             case SHORTCUTS:
-                renderShortcutsMode();
+                renderShortcutsMode(prefs);
                 break;
             case IDLE:
             default:
@@ -1122,9 +1411,45 @@ public class DynamicIslandView extends FrameLayout {
                 break;
         }
 
+        if (expandLevel == ExpandLevel.EXPANDED
+                && mode == IslandMode.MUSIC
+                && prefs.isMatchCoverColorEnabled()
+                && data.mediaAlbumArt != null
+                && !data.mediaAlbumArt.isRecycled()) {
+            applyMusicAmbientTint(data.mediaAlbumArt, prefs.getBgAlphaPct());
+        } else {
+            int bgAlpha = Math.round((prefs.getBgAlphaPct() / 100f) * 255f);
+            pillBackground.setColors(new int[]{Color.argb(bgAlpha, 0, 0, 0), Color.argb(bgAlpha, 0, 0, 0)});
+        }
+
         if (modeChanged && expandLevel == ExpandLevel.EXPANDED) {
             animatorController.playSubtleSwitchTransition(expandedScrollContainer);
         }
+    }
+
+    private void applyMusicAmbientTint(Bitmap art, int bgAlphaPct) {
+        int stepX = Math.max(1, art.getWidth() / 6);
+        int stepY = Math.max(1, art.getHeight() / 6);
+        long r = 0, g = 0, b = 0, count = 0;
+        for (int x = 0; x < art.getWidth(); x += stepX) {
+            for (int y = 0; y < art.getHeight(); y += stepY) {
+                int p = art.getPixel(x, y);
+                r += Color.red(p);
+                g += Color.green(p);
+                b += Color.blue(p);
+                count++;
+            }
+        }
+        if (count == 0) return;
+        int alpha = Math.round((bgAlphaPct / 100f) * 255f);
+        int avgR = (int) (r / count);
+        int avgG = (int) (g / count);
+        int avgB = (int) (b / count);
+        // Subtle rich dark ambient glow fading cleanly to deep black at top camera area
+        int topColor = Color.argb(alpha, Math.round(avgR * 0.14f), Math.round(avgG * 0.12f), Math.round(avgB * 0.12f));
+        int botColor = Color.argb(alpha, Math.round(avgR * 0.36f), Math.round(avgG * 0.28f), Math.round(avgB * 0.24f));
+        pillBackground.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+        pillBackground.setColors(new int[]{topColor, botColor});
     }
 
     private void renderSecondaryPill(IslandData data, IslandMode secondaryMode, DynaPrefs prefs) {
@@ -1218,8 +1543,10 @@ public class DynamicIslandView extends FrameLayout {
         boundMediaDurationMs = durationMs;
         updateMusicTimestamps(positionMs, durationMs);
         if (durationMs > 0) {
-            int p = (int) Math.min(1000L, Math.max(0L, (positionMs * 1000L) / durationMs));
+            float fraction = Math.min(1f, Math.max(0f, positionMs / (float) durationMs));
+            int p = Math.round(fraction * 1000f);
             musicSeekBar.setProgress(p);
+            musicWavyBar.setProgress(fraction);
         }
     }
 
@@ -1271,36 +1598,68 @@ public class DynamicIslandView extends FrameLayout {
 
     private void hideAllExpandedPanels() {
         panelMusic.setVisibility(GONE);
+        musicWavyBar.setWaving(false);
         panelCall.setVisibility(GONE);
         panelNavigation.setVisibility(GONE);
         panelTimer.setVisibility(GONE);
         panelCharging.setVisibility(GONE);
         panelVolume.setVisibility(GONE);
         panelGenericInfo.setVisibility(GONE);
+        genericAppMiniBadge.setVisibility(GONE);
+        genericTimeLabel.setVisibility(GONE);
         genericRightBadge.setVisibility(GONE);
         panelShortcuts.setVisibility(GONE);
         genericLiveProgress.setVisibility(GONE);
+        genericWavyProgress.setVisibility(GONE);
+        genericWavyProgress.setWaving(false);
         genericActionRow.setVisibility(GONE);
+        btnGenericReply.setVisibility(GONE);
+        btnGenericDismiss.setText(R.string.island_dismiss);
+    }
+
+    private void syncShortcutsSubViews(DynaPrefs prefs) {
+        String checklistRaw = prefs.getQuickChecklistRaw();
+        if (!TextUtils.equals(lastChecklistRawRendered, checklistRaw)) {
+            renderChecklistRows(checklistRaw);
+        }
+        txtBarcodeLabel.setText(prefs.getBarcodeLabel());
+        islandBarcodeView.setCodeValue(prefs.getBarcodeValue());
+        switchShortcutPane(shortcutPaneIndex);
     }
 
     private void renderIdle(IslandData data, DynaPrefs prefs) {
         animatorController.stopWaveformAnimation(compactWaveformBars);
-        if (prefs.isShortcutsEnabled() && shortcutAdapter.getItemCount() > 0) {
+        if (prefs.isShortcutsEnabled() && (shortcutAdapter.getItemCount() > 0 || shortcutPaneIndex > 0)) {
             panelShortcuts.setVisibility(VISIBLE);
+            syncShortcutsSubViews(prefs);
         } else {
             panelCharging.setVisibility(VISIBLE);
-            chargingStatusLabel.setText("DynaPulse");
-            chargingDetailLabel.setText("Battery " + data.batteryPercent + "% • Tap outside to close");
+            chargingRingView.setRingStyle(prefs.getProgressRingStyle());
+            chargingRingView.setRingColor(ContextCompat.getColor(getContext(), R.color.dyna_emerald));
+            chargingRingView.setIndeterminate(false);
+            chargingRingView.setProgress(data.batteryPercent / 100f, false);
+            chargingSessionTime.setText("Battery");
             chargingPercentText.setText(data.batteryPercent + "%");
             chargingPercentText.setTextColor(Color.WHITE);
+            chargingVoltageText.setText(data.batteryVoltageVolts > 0f
+                    ? String.format(Locale.US, "%.1f V", data.batteryVoltageVolts) : "-- V");
+            chargingTempText.setText(data.batteryTempCelsius > 0f
+                    ? String.format(Locale.US, "%.1f°C", data.batteryTempCelsius) : "--°C");
+            chargingAmpsText.setText(Math.abs(data.batteryCurrentAmps) > 0.01f
+                    ? String.format(Locale.US, "≈ %.2f A", Math.abs(data.batteryCurrentAmps)) : "-- A");
+            chargingWattsText.setText(Math.abs(data.batteryWatts) > 0.05f
+                    ? String.format(Locale.US, "%.1f W", Math.abs(data.batteryWatts)) : "-- W");
+            chargingStatusLabel.setText("DynaPulse");
+            chargingDetailLabel.setText("Battery " + data.batteryPercent + "% • Tap outside to close");
             chargingIcon.setImageResource(R.drawable.ic_battery_full);
             chargingIcon.setColorFilter(ContextCompat.getColor(getContext(), R.color.dyna_emerald));
         }
     }
 
-    private void renderShortcutsMode() {
+    private void renderShortcutsMode(DynaPrefs prefs) {
         animatorController.stopWaveformAnimation(compactWaveformBars);
         panelShortcuts.setVisibility(VISIBLE);
+        syncShortcutsSubViews(prefs);
     }
 
     private void renderCall(IslandData data, boolean screenOn) {
@@ -1386,14 +1745,38 @@ public class DynamicIslandView extends FrameLayout {
         if (!userSeekingMusic) {
             updateMusicTimestamps(data.mediaPositionMs, data.mediaDurationMs);
             if (data.mediaDurationMs > 0) {
-                int p = (int) Math.min(1000L, Math.max(0L, (data.mediaPositionMs * 1000L) / data.mediaDurationMs));
+                float fraction = Math.min(1f, Math.max(0f, data.mediaPositionMs / (float) data.mediaDurationMs));
+                int p = Math.round(fraction * 1000f);
                 musicSeekBar.setProgress(p);
                 musicSeekBar.setEnabled(data.canSeek);
+                musicWavyBar.setProgress(fraction);
+                musicWavyBar.setInteractive(data.canSeek, new WavyProgressView.OnSeekListener() {
+                    @Override public void onSeekStart() { userSeekingMusic = true; }
+                    @Override public void onSeekChanged(float f, boolean fromUser) {
+                        if (fromUser && boundMediaDurationMs > 0) {
+                            updateMusicTimestamps(Math.round(f * boundMediaDurationMs), boundMediaDurationMs);
+                        }
+                    }
+                    @Override public void onSeekStop(float finalFraction) {
+                        userSeekingMusic = false;
+                        if (callback != null && boundMediaDurationMs > 0) {
+                            callback.onMusicSeek(Math.round(finalFraction * boundMediaDurationMs));
+                        }
+                    }
+                });
             } else {
                 musicSeekBar.setProgress(0);
                 musicSeekBar.setEnabled(false);
+                musicWavyBar.setProgress(0f);
+                musicWavyBar.setInteractive(false, null);
             }
         }
+        musicWavyBar.setWaving(data.isMediaPlaying && screenOn);
+        boolean warmArt = prefs.isMatchCoverColorEnabled()
+                && data.mediaAlbumArt != null
+                && !data.mediaAlbumArt.isRecycled();
+        musicWavyBar.setActiveColor(Color.parseColor(warmArt ? "#FF8442" : "#F3C87B"));
+        musicWavyBar.setTrackColor(Color.parseColor(warmArt ? "#5C3D31" : "#383340"));
 
         btnMusicPlayPause.setImageResource(data.isMediaPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
         btnMusicPrev.setEnabled(data.canSkipPrev);
@@ -1501,12 +1884,14 @@ public class DynamicIslandView extends FrameLayout {
         timerCountdownText.setTextColor(amber);
     }
 
-    private void renderBattery(IslandData data, IslandMode mode, boolean screenOn) {
+    private void renderBattery(IslandData data, IslandMode mode, DynaPrefs prefs, boolean screenOn) {
         animatorController.stopWaveformAnimation(compactWaveformBars);
         boolean isLow = (mode == IslandMode.LOW_BATTERY);
         boolean isComplete = (mode == IslandMode.CHARGING_COMPLETE);
         boolean stopped = data.transientChargingStoppedActive && !data.isCharging;
-        int color = Color.parseColor(isLow ? "#FF453A" : (stopped ? "#AEAEB2" : "#30D158"));
+        int color = isLow ? Color.parseColor("#FF453A")
+                : (stopped ? Color.parseColor("#AEAEB2")
+                : (isComplete ? Color.parseColor("#30D158") : Color.parseColor("#F3C87B")));
 
         compactLeftWrapper.setVisibility(VISIBLE);
         compactLeftImage.setVisibility(VISIBLE);
@@ -1525,6 +1910,29 @@ public class DynamicIslandView extends FrameLayout {
         compactRightText.setTextColor(color);
 
         panelCharging.setVisibility(VISIBLE);
+        chargingRingView.setRingStyle(prefs.getProgressRingStyle());
+        chargingRingView.setRingColor(color);
+        chargingRingView.setIndeterminate(false);
+        chargingRingView.setProgress(data.batteryPercent / 100f, true);
+
+        if (data.isCharging && data.chargingSessionStartMs > 0L) {
+            long elapsedMs = Math.max(0L, System.currentTimeMillis() - data.chargingSessionStartMs);
+            chargingSessionTime.setText(TimerStopwatchManager.formatDuration(elapsedMs));
+        } else {
+            chargingSessionTime.setText(isLow ? "Low" : (stopped ? "Stopped" : (isComplete ? "Full" : "00:00")));
+        }
+
+        chargingPercentText.setText(data.batteryPercent + "%");
+        chargingPercentText.setTextColor(Color.WHITE);
+        chargingVoltageText.setText(data.batteryVoltageVolts > 0f
+                ? String.format(Locale.US, "%.1f V", data.batteryVoltageVolts) : "-- V");
+        chargingTempText.setText(data.batteryTempCelsius > 0f
+                ? String.format(Locale.US, "%.1f°C", data.batteryTempCelsius) : "--°C");
+        chargingAmpsText.setText(Math.abs(data.batteryCurrentAmps) > 0.01f
+                ? String.format(Locale.US, "≈ %.2f A", Math.abs(data.batteryCurrentAmps)) : "-- A");
+        chargingWattsText.setText(Math.abs(data.batteryWatts) > 0.05f
+                ? String.format(Locale.US, "%.1f W", Math.abs(data.batteryWatts)) : "-- W");
+
         chargingStatusLabel.setText(isLow
                 ? "Low Battery"
                 : (stopped ? "Charging Stopped" : (isComplete ? "Fully Charged" : "Charging")));
@@ -1535,8 +1943,6 @@ public class DynamicIslandView extends FrameLayout {
                 ? String.format(Locale.US, " • %.1f°C", data.batteryTempCelsius)
                 : ""));
         chargingDetailLabel.setText(detail);
-        chargingPercentText.setText(data.batteryPercent + "%");
-        chargingPercentText.setTextColor(color);
         chargingIcon.setImageResource(isComplete || isLow || stopped ? R.drawable.ic_battery_full : R.drawable.ic_bolt);
         chargingIcon.setColorFilter(color);
     }
@@ -1688,41 +2094,68 @@ public class DynamicIslandView extends FrameLayout {
         genericTitle.setText(live.title);
         genericBody.setText(live.text);
         if (live.progressMax > 0 || live.progressIndeterminate) {
-            genericLiveProgress.setVisibility(VISIBLE);
-            genericLiveProgress.setIndeterminate(live.progressIndeterminate);
+            genericWavyProgress.setVisibility(VISIBLE);
+            genericWavyProgress.setActiveColor(Color.parseColor("#A9CBA4"));
+            genericWavyProgress.setTrackColor(Color.parseColor("#3D3744"));
+            genericWavyProgress.setInteractive(false, null);
+            float frac = live.progressMax > 0
+                    ? Math.max(0f, Math.min(1f, live.progress / (float) live.progressMax))
+                    : 0.45f;
+            genericWavyProgress.setProgress(frac);
+            genericWavyProgress.setWaving(true);
+
+            genericRightBadge.setVisibility(VISIBLE);
+            genericRightRing.setRingStyle(prefs.getProgressRingStyle());
+            genericRightRing.setRingColor(Color.parseColor("#A9CBA4"));
+            genericRightRing.setIndeterminate(live.progressIndeterminate && live.progressMax <= 0);
             if (live.progressMax > 0) {
-                genericLiveProgress.setMax(live.progressMax);
-                genericLiveProgress.setProgress(live.progress);
-                genericRightBadge.setVisibility(VISIBLE);
-                genericRightRing.setRingStyle(prefs.getProgressRingStyle());
-                genericRightRing.setRingColor(Color.parseColor("#9D86FF"));
-                genericRightRing.setIndeterminate(false);
-                genericRightRing.setProgress(live.progress / (float) live.progressMax, true);
+                genericRightRing.setProgress(frac, true);
             }
+            genericRightBadge.setOnClickListener(v -> {
+                if (callback != null && boundNotif != null && boundNotif.contentIntent != null) {
+                    callback.onNotificationOpen(boundNotif);
+                }
+            });
         }
-        genericActionRow.setVisibility(live.contentIntent != null ? VISIBLE : GONE);
-        btnGenericDismiss.setVisibility(GONE);
-        btnGenericOpen.setVisibility(live.contentIntent != null ? VISIBLE : GONE);
-        btnGenericOpen.setText(R.string.island_open_app);
+        genericActionRow.setVisibility(GONE);
     }
 
     private void renderNotification(IslandData data, DynaPrefs prefs) {
         animatorController.stopWaveformAnimation(compactWaveformBars);
         IslandNotificationData notif = data.getCurrentNotification();
+        String prevKey = boundNotif != null ? boundNotif.key : null;
         boundNotif = notif;
         if (notif == null) return;
+        if (!TextUtils.equals(prevKey, notif.key)) {
+            genericReplyBar.setVisibility(GONE);
+        }
 
         compactLeftWrapper.setVisibility(VISIBLE);
         compactLeftImage.setVisibility(VISIBLE);
-        if (notif.appIcon != null && !notif.appIcon.isRecycled()) {
+        boolean hasLargeAvatar = notif.largeIcon != null && !notif.largeIcon.isRecycled();
+        boolean hasAppIcon = notif.appIcon != null && !notif.appIcon.isRecycled();
+        if (hasAppIcon) {
             applyCompactRoundedClip(true);
             compactLeftImage.setImageBitmap(notif.appIcon);
+        } else {
+            compactLeftImage.setImageResource(R.drawable.ic_notifications);
+            compactLeftImage.setColorFilter(Color.WHITE);
+        }
+
+        if (hasLargeAvatar) {
+            genericLeftIcon.setImageBitmap(notif.largeIcon);
+            genericLeftIcon.setPadding(0, 0, 0, 0);
+            genericLeftIcon.clearColorFilter();
+            if (hasAppIcon) {
+                genericAppMiniBadge.setVisibility(VISIBLE);
+                genericAppMiniBadge.setImageBitmap(notif.appIcon);
+                genericAppMiniBadge.clearColorFilter();
+            }
+        } else if (hasAppIcon) {
             genericLeftIcon.setImageBitmap(notif.appIcon);
             genericLeftIcon.setPadding(0, 0, 0, 0);
             genericLeftIcon.clearColorFilter();
         } else {
-            compactLeftImage.setImageResource(R.drawable.ic_notifications);
-            compactLeftImage.setColorFilter(Color.WHITE);
             genericLeftIcon.setImageResource(R.drawable.ic_notifications);
             genericLeftIcon.setColorFilter(Color.WHITE);
         }
@@ -1739,6 +2172,10 @@ public class DynamicIslandView extends FrameLayout {
                 : "";
         genericSubLabel.setText(notif.appName + countSuffix);
 
+        long ageSec = Math.max(0L, (System.currentTimeMillis() - notif.postedTimeMs) / 1000L);
+        genericTimeLabel.setVisibility(VISIBLE);
+        genericTimeLabel.setText(ageSec < 60L ? "Now" : (ageSec / 60L) + "m");
+
         if (notif.isSensitive && prefs.isHideSensitiveOnLockEnabled()) {
             genericTitle.setText("New Notification");
             genericBody.setText(R.string.island_sensitive_hidden);
@@ -1750,7 +2187,19 @@ public class DynamicIslandView extends FrameLayout {
             genericBody.setText(!TextUtils.isEmpty(notif.text) ? notif.text : "Tap Open to view");
         }
         genericActionRow.setVisibility(VISIBLE);
+        boolean canReply = notif.replyRemoteInput != null && notif.replyIntent != null;
+        btnGenericReply.setVisibility(canReply ? VISIBLE : GONE);
+        if (canReply && !TextUtils.isEmpty(notif.replyLabel)) {
+            btnGenericReply.setText(notif.replyLabel);
+        } else {
+            btnGenericReply.setText("Reply");
+        }
         btnGenericDismiss.setVisibility(VISIBLE);
+        if (notif.markReadIntent != null) {
+            btnGenericDismiss.setText(!TextUtils.isEmpty(notif.markReadLabel) ? notif.markReadLabel : "Mark as read");
+        } else {
+            btnGenericDismiss.setText(R.string.island_dismiss);
+        }
         btnGenericOpen.setVisibility(notif.contentIntent != null ? VISIBLE : GONE);
         btnGenericOpen.setText(R.string.island_open_app);
     }

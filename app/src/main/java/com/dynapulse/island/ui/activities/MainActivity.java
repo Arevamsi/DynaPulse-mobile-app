@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
@@ -82,6 +83,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
     private Slider slIslandHeight;
     private Slider slIslandMaxWidth;
     private MaterialButtonToggleGroup toggleIslandAlign;
+    private MaterialButtonToggleGroup toggleExpandedRenderMode;
+    private TextView txtBarcodePassSummary;
     private TextView txtShapeAlphaVal;
     private Slider slShapeAlpha;
     private TextView txtShapeRadiusVal;
@@ -292,6 +295,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         wireSwitch(R.id.swHomeLiveUpdates, prefs.isLiveActivitiesEnabled(), prefs::setLiveActivitiesEnabled);
         wireSwitch(R.id.swHomeNotifications, prefs.isNotificationsFeatureEnabled(),
                 prefs::setNotificationsFeatureEnabled);
+        wireSwitch(R.id.swHomeSuppressSysPopup, prefs.isSuppressSystemNotifEnabled(),
+                prefs::setSuppressSystemNotifEnabled);
         wireSwitch(R.id.swHomeShortcuts, prefs.isShortcutsEnabled(), prefs::setShortcutsEnabled);
 
         // Demos
@@ -386,6 +391,8 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         slIslandHeight = findViewById(R.id.slIslandHeight);
         slIslandMaxWidth = findViewById(R.id.slIslandMaxWidth);
         toggleIslandAlign = findViewById(R.id.toggleIslandAlign);
+        toggleExpandedRenderMode = findViewById(R.id.toggleExpandedRenderMode);
+        txtBarcodePassSummary = findViewById(R.id.txtBarcodePassSummary);
 
         txtShapeAlphaVal = findViewById(R.id.txtShapeAlphaVal);
         slShapeAlpha = findViewById(R.id.slShapeAlpha);
@@ -435,6 +442,13 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
             prefs.setCutoutAlignMode(checkedId == R.id.btnTabAlignBelow
                     ? DynaPrefs.ALIGN_BELOW_CUTOUT
                     : DynaPrefs.ALIGN_CUTOUT_WRAP);
+        });
+        toggleExpandedRenderMode.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
+            if (updatingUiProgrammatically || !isChecked)
+                return;
+            prefs.setExpandedRenderMode(checkedId == R.id.btnExpandBelowStatus
+                    ? DynaPrefs.EXPAND_SEPARATE_CARD
+                    : DynaPrefs.EXPAND_WRAP_CAMERA);
         });
 
         slShapeAlpha.addOnChangeListener((s, value, fromUser) -> {
@@ -495,8 +509,42 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
                 .setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.cardAppShortcuts)
                 .setOnClickListener(v -> startActivity(new Intent(this, AppShortcutsActivity.class)));
+        findViewById(R.id.cardBarcodePassEditor)
+                .setOnClickListener(v -> showBarcodePassEditorDialog());
 
         refreshIslandTabValues();
+    }
+
+    private void showBarcodePassEditorDialog() {
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 20f, getResources().getDisplayMetrics());
+        container.setPadding(pad, pad / 2, pad, pad / 4);
+
+        EditText editLabel = new EditText(this);
+        editLabel.setHint("Pass / Card Name (e.g. Store Card)");
+        editLabel.setText(prefs.getBarcodeLabel());
+        container.addView(editLabel);
+
+        EditText editCode = new EditText(this);
+        editCode.setHint("Barcode Value (e.g. DYNAPULSE-2026)");
+        editCode.setText(prefs.getBarcodeValue());
+        container.addView(editCode);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Quick Barcode Pass")
+                .setView(container)
+                .setPositiveButton("Save", (d, w) -> {
+                    String label = editLabel.getText() != null ? editLabel.getText().toString().trim() : "";
+                    String code = editCode.getText() != null ? editCode.getText().toString().trim() : "";
+                    prefs.setBarcodeLabel(label);
+                    prefs.setBarcodeValue(code);
+                    refreshIslandTabValues();
+                    Toast.makeText(this, "Barcode Pass updated", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void showSecondaryPillSheet() {
@@ -632,6 +680,12 @@ public class MainActivity extends AppCompatActivity implements TimerStopwatchMan
         toggleIslandAlign.check(DynaPrefs.ALIGN_BELOW_CUTOUT.equals(prefs.getCutoutAlignMode())
                 ? R.id.btnTabAlignBelow
                 : R.id.btnTabAlignWrap);
+        toggleExpandedRenderMode.check(DynaPrefs.EXPAND_SEPARATE_CARD.equals(prefs.getExpandedRenderMode())
+                ? R.id.btnExpandBelowStatus
+                : R.id.btnExpandOverStatus);
+        if (txtBarcodePassSummary != null) {
+            txtBarcodePassSummary.setText(prefs.getBarcodeLabel() + " • " + prefs.getBarcodeValue());
+        }
 
         int alpha = prefs.getBgAlphaPct();
         int rad = prefs.getCornerRadiusDp();

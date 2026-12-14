@@ -98,6 +98,7 @@ public final class CutoutHelper {
         public final int cornerRadiusPx;
         public final int cutoutSpacerWidthPx;
         public final int statusBarGuardPx;
+        public final int expandedTopCutoutClearancePx;
 
         public Placement(
                 int xOffsetPx,
@@ -114,6 +115,30 @@ public final class CutoutHelper {
                 int cutoutSpacerWidthPx,
                 int statusBarGuardPx
         ) {
+            this(
+                    xOffsetPx, compactActiveXOffsetPx, yOffsetPx, expandedYOffsetPx,
+                    compactWidthPx, compactActiveWidthPx, expandedWidthPx, maxExpandedHeightPx,
+                    compactHeightPx, touchBottomPadPx, cornerRadiusPx, cutoutSpacerWidthPx,
+                    statusBarGuardPx, Math.round(cutoutSpacerWidthPx > 0 ? 32 : 14)
+            );
+        }
+
+        public Placement(
+                int xOffsetPx,
+                int compactActiveXOffsetPx,
+                int yOffsetPx,
+                int expandedYOffsetPx,
+                int compactWidthPx,
+                int compactActiveWidthPx,
+                int expandedWidthPx,
+                int maxExpandedHeightPx,
+                int compactHeightPx,
+                int touchBottomPadPx,
+                int cornerRadiusPx,
+                int cutoutSpacerWidthPx,
+                int statusBarGuardPx,
+                int expandedTopCutoutClearancePx
+        ) {
             this.xOffsetPx = xOffsetPx;
             this.compactActiveXOffsetPx = compactActiveXOffsetPx;
             this.yOffsetPx = yOffsetPx;
@@ -127,6 +152,7 @@ public final class CutoutHelper {
             this.cornerRadiusPx = cornerRadiusPx;
             this.cutoutSpacerWidthPx = cutoutSpacerWidthPx;
             this.statusBarGuardPx = statusBarGuardPx;
+            this.expandedTopCutoutClearancePx = expandedTopCutoutClearancePx;
         }
     }
 
@@ -321,7 +347,9 @@ public final class CutoutHelper {
         int xOffsetPx = Math.round(offsetXDp * density);
         int userYAdjustPx = Math.round(offsetYDp * density);
 
-        int screenMargin = Math.round(24 * density);
+        int screenMargin = DynaPrefs.EXPAND_WRAP_CAMERA.equals(expandedRenderMode)
+                ? Math.round(8 * density)
+                : Math.round(24 * density);
         int maxAllowedWidth = Math.max(widthPx, info.screenWidthPx - screenMargin);
         widthPx = Math.min(widthPx, maxAllowedWidth);
 
@@ -378,6 +406,10 @@ public final class CutoutHelper {
         int expandedYOffsetPx = DynaPrefs.EXPAND_WRAP_CAMERA.equals(expandedRenderMode)
                 ? yOffsetPx
                 : statusBarGuardPx + Math.round(6 * density);
+        int expandedTopClearancePx = (DynaPrefs.EXPAND_WRAP_CAMERA.equals(expandedRenderMode)
+                && info.hasCutout && info.isCenteredPunchHole && info.cutoutBottomPx > expandedYOffsetPx)
+                ? (info.cutoutBottomPx - expandedYOffsetPx) + Math.round(6 * density)
+                : Math.round(14 * density);
         int bottomSafeMargin = Math.round(24 * density);
         int maxExpandedHeightPx = Math.max(
                 Math.round(120 * density),
@@ -397,7 +429,8 @@ public final class CutoutHelper {
                 touchBottomPadPx,
                 radiusPx,
                 cutoutSpacerWidthPx,
-                statusBarGuardPx
+                statusBarGuardPx,
+                expandedTopClearancePx
         );
     }
 

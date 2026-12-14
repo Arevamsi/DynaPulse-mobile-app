@@ -24,6 +24,10 @@ public class IslandData {
     public boolean isBatteryFull = false;
     public String chargingSourceLabel = "USB";
     public float batteryTempCelsius = 0f;
+    public float batteryVoltageVolts = 0f;
+    public float batteryCurrentAmps = 0f;
+    public float batteryWatts = 0f;
+    public long chargingSessionStartMs = 0L;
     public boolean transientChargingCompleteActive = false;
     public boolean transientChargingPlugActive = false;
     public boolean transientChargingStoppedActive = false;

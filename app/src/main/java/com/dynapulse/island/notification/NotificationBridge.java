@@ -3,7 +3,9 @@ package com.dynapulse.island.notification;
 import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.PendingIntent;
+import android.app.RemoteInput;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -141,30 +143,48 @@ public final class NotificationBridge {
         Bitmap largeIcon = resolveLargeIconBitmap(context, n);
         PendingIntent contentIntent = n.contentIntent;
 
-        // Extract Call actions (Answer / Decline / Hang up) & accurate incoming vs ongoing state
+        // Extract Call actions (Answer / Decline / Hang up) OR Notification inline Reply / Mark as read
         String primaryLabel = null;
         PendingIntent primaryIntent = null;
         String secondaryLabel = null;
         PendingIntent secondaryIntent = null;
+        RemoteInput replyRemoteInput = null;
+        PendingIntent replyIntent = null;
+        String replyLabel = null;
+        PendingIntent markReadIntent = null;
+        String markReadLabel = null;
         boolean hasAnswerAction = false;
-        if (category == Category.CALL && n.actions != null) {
+        if (n.actions != null) {
             for (Notification.Action act : n.actions) {
                 if (act == null || act.actionIntent == null) continue;
                 String actTitle = act.title != null ? act.title.toString().trim() : "";
                 String lower = actTitle.toLowerCase(Locale.US);
-                if (lower.contains("answer") || lower.contains("accept") || lower.contains("join")) {
-                    hasAnswerAction = true;
-                    primaryLabel = actTitle;
-                    primaryIntent = act.actionIntent;
-                } else if (lower.contains("decline") || lower.contains("hang") || lower.contains("end") || lower.contains("reject")) {
-                    secondaryLabel = actTitle;
-                    secondaryIntent = act.actionIntent;
-                } else if (primaryIntent == null) {
-                    primaryLabel = actTitle;
-                    primaryIntent = act.actionIntent;
-                } else if (secondaryIntent == null) {
-                    secondaryLabel = actTitle;
-                    secondaryIntent = act.actionIntent;
+                if (category == Category.CALL) {
+                    if (lower.contains("answer") || lower.contains("accept") || lower.contains("join")) {
+                        hasAnswerAction = true;
+                        primaryLabel = actTitle;
+                        primaryIntent = act.actionIntent;
+                    } else if (lower.contains("decline") || lower.contains("hang") || lower.contains("end") || lower.contains("reject")) {
+                        secondaryLabel = actTitle;
+                        secondaryIntent = act.actionIntent;
+                    } else if (primaryIntent == null) {
+                        primaryLabel = actTitle;
+                        primaryIntent = act.actionIntent;
+                    } else if (secondaryIntent == null) {
+                        secondaryLabel = actTitle;
+                        secondaryIntent = act.actionIntent;
+                    }
+                } else {
+                    RemoteInput[] inputs = act.getRemoteInputs();
+                    if (inputs != null && inputs.length > 0 && replyRemoteInput == null) {
+                        replyRemoteInput = inputs[0];
+                        replyIntent = act.actionIntent;
+                        replyLabel = !TextUtils.isEmpty(actTitle) ? actTitle : "Reply";
+                    } else if ((lower.contains("read") || lower.contains("seen") || lower.contains("mark"))
+                            && markReadIntent == null) {
+                        markReadIntent = act.actionIntent;
+                        markReadLabel = !TextUtils.isEmpty(actTitle) ? actTitle : "Mark as read";
+                    }
                 }
             }
         }
@@ -211,6 +231,11 @@ public final class NotificationBridge {
                 primaryIntent,
                 secondaryLabel,
                 secondaryIntent,
+                replyRemoteInput,
+                replyIntent,
+                replyLabel,
+                markReadIntent,
+                markReadLabel,
                 navDistance,
                 navEta,
                 navDirection,
@@ -242,6 +267,35 @@ public final class NotificationBridge {
                 service.cancelNotification(key);
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    public boolean sendInlineReply(Context context, IslandNotificationData data, String replyText) {
+        if (context == null || data == null || data.replyRemoteInput == null || data.replyIntent == null
+                || TextUtils.isEmpty(replyText)) {
+            return false;
+        }
+        try {
+            Intent fillIn = new Intent();
+            Bundle results = new Bundle();
+            results.putCharSequence(data.replyRemoteInput.getResultKey(), replyText);
+            RemoteInput.addResultsToIntent(new RemoteInput[]{data.replyRemoteInput}, fillIn, results);
+            data.replyIntent.send(context, 0, fillIn);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public boolean triggerMarkRead(IslandNotificationData data) {
+        if (data == null || data.markReadIntent == null) {
+            return false;
+        }
+        try {
+            data.markReadIntent.send();
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 

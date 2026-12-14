@@ -1,6 +1,7 @@
 package com.dynapulse.island.notification;
 
 import android.app.PendingIntent;
+import android.app.RemoteInput;
 import android.graphics.Bitmap;
 
 /**
@@ -43,6 +44,13 @@ public class IslandNotificationData {
     public final String secondaryActionLabel;
     public final PendingIntent secondaryActionIntent;
 
+    // Message / Notification inline actions (extracted from Notification.Action)
+    public final RemoteInput replyRemoteInput;
+    public final PendingIntent replyIntent;
+    public final String replyLabel;
+    public final PendingIntent markReadIntent;
+    public final String markReadLabel;
+
     // Navigation fields (extracted from real ongoing navigation notifications)
     public final String navDistance;
     public final String navEta;
@@ -80,6 +88,50 @@ public class IslandNotificationData {
             boolean progressIndeterminate,
             String liveBadge
     ) {
+        this(
+                key, packageName, appName, title, text, appIcon, largeIcon, contentIntent,
+                isSensitive, postedTimeMs, category, isIncomingCall, callStartWhenMs,
+                primaryActionLabel, primaryIntentOrNull(primaryActionIntent), secondaryActionLabel, secondaryActionIntent,
+                null, null, null, null, null,
+                navDistance, navEta, navDirection, progress, progressMax, progressIndeterminate, liveBadge
+        );
+    }
+
+    private static PendingIntent primaryIntentOrNull(PendingIntent p) {
+        return p;
+    }
+
+    public IslandNotificationData(
+            String key,
+            String packageName,
+            String appName,
+            String title,
+            String text,
+            Bitmap appIcon,
+            Bitmap largeIcon,
+            PendingIntent contentIntent,
+            boolean isSensitive,
+            long postedTimeMs,
+            Category category,
+            boolean isIncomingCall,
+            long callStartWhenMs,
+            String primaryActionLabel,
+            PendingIntent primaryActionIntent,
+            String secondaryActionLabel,
+            PendingIntent secondaryActionIntent,
+            RemoteInput replyRemoteInput,
+            PendingIntent replyIntent,
+            String replyLabel,
+            PendingIntent markReadIntent,
+            String markReadLabel,
+            String navDistance,
+            String navEta,
+            NavDirection navDirection,
+            int progress,
+            int progressMax,
+            boolean progressIndeterminate,
+            String liveBadge
+    ) {
         this.key = key;
         this.packageName = packageName;
         this.appName = appName;
@@ -97,6 +149,11 @@ public class IslandNotificationData {
         this.primaryActionIntent = primaryActionIntent;
         this.secondaryActionLabel = secondaryActionLabel;
         this.secondaryActionIntent = secondaryActionIntent;
+        this.replyRemoteInput = replyRemoteInput;
+        this.replyIntent = replyIntent;
+        this.replyLabel = replyLabel;
+        this.markReadIntent = markReadIntent;
+        this.markReadLabel = markReadLabel;
         this.navDistance = navDistance;
         this.navEta = navEta;
         this.navDirection = navDirection;
